@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2 Мира — Голосовой Мессенджер v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0612;
+    --bg-main: #0f0a1e;
+    --bg-card: #13102a;
+    --bg-card2: #1a1535;
+    --purple-dark: #1e1540;
+    --purple-mid: #2d1f6e;
+    --purple-accent: #6c3fc5;
+    --purple-bright: #8b5cf6;
+    --purple-glow: #a78bfa;
+    --blue-deep: #0d1b3e;
+    --blue-mid: #1a2d6b;
+    --blue-accent: #3b5bdb;
+    --blue-bright: #4c7ef3;
+    --cyan: #06d6ff;
+    --pink: #f72585;
+    --gold: #ffd700;
+    --text-primary: #e8e0ff;
+    --text-secondary: #9d8fc7;
+    --text-muted: #5a4f80;
+    --border: rgba(108, 63, 197, 0.3);
+    --border-bright: rgba(139, 92, 246, 0.6);
+    --glow-purple: 0 0 20px rgba(139, 92, 246, 0.4), 0 0 60px rgba(108, 63, 197, 0.2);
+    --glow-blue: 0 0 20px rgba(76, 126, 243, 0.4), 0 0 60px rgba(59, 91, 219, 0.2);
+    --glow-cyan: 0 0 20px rgba(6, 214, 255, 0.5);
+    --glow-pink: 0 0 20px rgba(247, 37, 133, 0.4);
+    --glow-gold: 0 0 20px rgba(255,215,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg-deep); color: var(--text-primary); font-family: 'Rajdhani', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* BG */
+  .bg-stars { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 20% 50%, rgba(108,63,197,.08) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 20%,rgba(59,91,219,.08) 0%,transparent 50%),
+      radial-gradient(ellipse at 60% 80%,rgba(247,37,133,.05) 0%,transparent 50%); }
+  .bg-stars::before { content:''; position:absolute; inset:0;
+    background-image: radial-gradient(1px 1px at 10% 15%,rgba(167,139,250,.6) 0%,transparent 100%),
+      radial-gradient(1px 1px at 25% 45%,rgba(167,139,250,.4) 0%,transparent 100%),
+      radial-gradient(1px 1px at 50% 10%,rgba(167,139,250,.5) 0%,transparent 100%),
+      radial-gradient(1px 1px at 75% 30%,rgba(167,139,250,.3) 0%,transparent 100%),
+      radial-gradient(1px 1px at 90% 60%,rgba(167,139,250,.5) 0%,transparent 100%),
+      radial-gradient(2px 2px at 45% 25%,rgba(167,139,250,.8) 0%,transparent 100%),
+      radial-gradient(2px 2px at 80% 75%,rgba(76,126,243,.6) 0%,transparent 100%);
+    animation: twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { 0%{opacity:.5}100%{opacity:1} }
+  .bg-grid { position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image: linear-gradient(rgba(108,63,197,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(108,63,197,.04) 1px,transparent 1px);
+    background-size: 50px 50px; }
+
+  /* SCREENS */
+  .screen { display:none; position:relative; z-index:10; min-height:100vh; }
+  .screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  /* WELCOME */
+  #screen-welcome { padding: 40px 20px; }
+  .welcome-logo { text-align:center; margin-bottom:60px; animation: fadeInDown .8s ease; }
+  .welcome-logo .logo-symbol { font-size:80px; line-height:1; margin-bottom:10px;
+    filter: drop-shadow(0 0 30px rgba(139,92,246,.8)); animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .welcome-logo h1 { font-family:'Orbitron',monospace; font-size:clamp(42px,8vw,80px); font-weight:900; letter-spacing:8px;
+    background: linear-gradient(135deg,#a78bfa 0%,#06d6ff 50%,#f72585 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .welcome-logo p { font-size:14px; letter-spacing:6px; color:var(--text-muted); text-transform:uppercase; margin-top:8px; }
+  .accounts-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; width:100%; max-width:700px; animation: fadeInUp .8s ease .3s both; }
+  .account-card { background: linear-gradient(135deg,var(--bg-card) 0%,var(--purple-dark) 100%);
+    border:1px solid var(--border); border-radius:20px; padding:36px 28px; cursor:pointer; transition:all .3s; text-align:center; position:relative; overflow:hidden; }
+  .account-card:hover { border-color:var(--border-bright); transform:translateY(-6px); box-shadow:var(--glow-purple); }
+  .account-card.soyuz:hover { box-shadow:var(--glow-purple); }
+  .account-card.orbita:hover { box-shadow:var(--glow-blue); }
+  .account-avatar { width:80px; height:80px; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .account-card.soyuz .account-avatar { background: linear-gradient(135deg,#3d1a8c,#6c3fc5); box-shadow: 0 0 25px rgba(139,92,246,.5); }
+  .account-card.orbita .account-avatar { background: linear-gradient(135deg,#0d1b6e,#3b5bdb); box-shadow: 0 0 25px rgba(76,126,243,.5); }
+  .account-name { font-family:'Orbitron',monospace; font-size:20px; font-weight:700; letter-spacing:3px; margin-bottom:8px; }
+  .account-card.soyuz .account-name { color:var(--purple-glow); }
+  .account-card.orbita .account-name { color:var(--blue-bright); }
+  .account-badge { display:inline-block; font-size:10px; letter-spacing:2px; padding:3px 10px; border-radius:20px; text-transform:uppercase; margin-bottom:20px; }
+  .account-card.soyuz .account-badge { background:rgba(139,92,246,.2); border:1px solid rgba(139,92,246,.4); color:var(--purple-glow); }
+  .account-card.orbita .account-badge { background:rgba(76,126,243,.2); border:1px solid rgba(76,126,243,.4); color:var(--blue-bright); }
+  .account-stars { font-size:12px; color:var(--gold); margin-bottom:12px; }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 24px; border:none; border-radius:12px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:600; letter-spacing:1px; transition:all .2s; text-transform:uppercase; width:100%; }
+  .btn-primary { background:linear-gradient(135deg,#6c3fc5,#8b5cf6); color:white; box-shadow:0 4px 15px rgba(108,63,197,.4); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:var(--glow-purple); }
+  .btn-blue { background:linear-gradient(135deg,#1e40af,#3b5bdb); color:white; box-shadow:0 4px 15px rgba(59,91,219,.4); }
+  .btn-blue:hover { transform:translateY(-2px); box-shadow:var(--glow-blue); }
+  .btn-outline { background:transparent; border:1px solid var(--border-bright); color:var(--text-primary); }
+  .btn-outline:hover { background:rgba(139,92,246,.1); }
+  .btn-danger { background:linear-gradient(135deg,#7f1d1d,#ef4444); color:white; }
+  .btn-danger:hover { transform:translateY(-2px); }
+  .btn-success { background:linear-gradient(135deg,#14532d,#22c55e); color:white; }
+  .btn-gold { background:linear-gradient(135deg,#92400e,#ffd700); color:#1a0e00; }
+  .btn-sm { padding:8px 16px; font-size:13px; width:auto; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); backdrop-filter:blur(8px); z-index:1000; align-items:center; justify-content:center; }
+  .modal-overlay.active { display:flex; }
+  .modal-box { background:linear-gradient(135deg,var(--bg-card) 0%,#1e1540 100%); border:1px solid var(--border-bright); border-radius:24px; padding:40px; width:90%; max-width:400px; box-shadow:var(--glow-purple); animation: modalIn .3s ease; max-height:90vh; overflow-y:auto; }
+  @keyframes modalIn { from{transform:scale(.8) translateY(20px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+  .modal-box h2 { font-family:'Orbitron',monospace; font-size:20px; text-align:center; margin-bottom:24px; color:var(--purple-glow); letter-spacing:3px; }
+
+  /* INPUTS */
+  .input-field { width:100%; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:12px; padding:12px 16px; color:var(--text-primary); font-family:'Rajdhani',sans-serif; font-size:16px; outline:none; transition:border-color .2s; margin-bottom:16px; }
+  .input-field:focus { border-color:var(--purple-accent); box-shadow:0 0 0 3px rgba(108,63,197,.2); }
+  .error-text { color:#ef4444; font-size:13px; text-align:center; margin-top:-8px; margin-bottom:12px; }
+
+  /* MAIN APP */
+  #screen-main { padding:0; flex-direction:row; align-items:stretch; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar { width:280px; min-width:280px; background:linear-gradient(180deg,var(--bg-card) 0%,#0e0b22 100%); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:24px 16px; gap:8px; }
+  .sidebar-logo { text-align:center; padding:12px; margin-bottom:16px; border-bottom:1px solid var(--border); }
+  .sidebar-logo span { font-family:'Orbitron',monospace; font-size:18px; font-weight:900; letter-spacing:4px; background:linear-gradient(135deg,var(--purple-glow),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .nav-btn { display:flex; align-items:center; gap:12px; padding:12px 16px; border:none; background:transparent; color:var(--text-secondary); border-radius:12px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:600; letter-spacing:1px; text-align:left; transition:all .2s; text-transform:uppercase; width:100%; }
+  .nav-btn:hover, .nav-btn.active { background:rgba(139,92,246,.15); color:var(--text-primary); }
+  .nav-btn.active { border-left:3px solid var(--purple-accent); }
+  .nav-btn .nav-icon { font-size:20px; width:24px; text-align:center; }
+  .sidebar-user { margin-top:auto; padding:16px; background:rgba(255,255,255,.04); border-radius:16px; border:1px solid var(--border); display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .2s; }
+  .sidebar-user:hover { border-color:var(--border-bright); }
+  .sidebar-avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; position:relative; overflow:hidden; }
+  .sidebar-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .online-dot { width:10px; height:10px; background:#22c55e; border-radius:50%; border:2px solid var(--bg-card); position:absolute; bottom:1px; right:1px; box-shadow:0 0 8px rgba(34,197,94,.8); }
+  .sidebar-user-info { flex:1; min-width:0; }
+  .sidebar-user-info .u-name { font-family:'Orbitron',monospace; font-size:13px; font-weight:700; letter-spacing:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sidebar-user-info .u-status { font-size:11px; color:var(--text-muted); letter-spacing:1px; }
+  .sidebar-stars { font-size:11px; color:var(--gold); }
+  .logout-btn { background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:18px; transition:color .2s; }
+  .logout-btn:hover { color:#ef4444; }
+
+  /* MAIN CONTENT */
+  .main-content { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .panel { display:none; flex:1; flex-direction:column; height:100%; overflow-y:auto; }
+  .panel.active { display:flex; }
+
+  /* CALL PANEL */
+  #panel-call { align-items:center; justify-content:center; padding:40px; text-align:center; }
+  .call-hero { margin-bottom:50px; }
+  .call-target-avatar { width:140px; height:140px; border-radius:50%; margin:0 auto 24px; display:flex; align-items:center; justify-content:center; font-size:64px; position:relative; overflow:hidden; }
+  .call-target-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .soyuz-theme .call-target-avatar { background:linear-gradient(135deg,#3d1a8c,#6c3fc5); box-shadow:0 0 40px rgba(139,92,246,.6); }
+  .orbita-theme .call-target-avatar { background:linear-gradient(135deg,#0d1b6e,#3b5bdb); box-shadow:0 0 40px rgba(76,126,243,.6); }
+  .pulse-ring { position:absolute; inset:-10px; border-radius:50%; border:2px solid rgba(139,92,246,.3); animation:pulse-ring 2s ease-out infinite; pointer-events:none; }
+  .pulse-ring:nth-child(2){animation-delay:.5s} .pulse-ring:nth-child(3){animation-delay:1s}
+  @keyframes pulse-ring { 0%{transform:scale(1);opacity:.8} 100%{transform:scale(1.8);opacity:0} }
+  .call-target-name { font-family:'Orbitron',monospace; font-size:32px; font-weight:900; letter-spacing:4px; margin-bottom:8px; }
+  .call-target-status { color:var(--text-secondary); font-size:14px; letter-spacing:2px; }
+
+  .big-call-btn { width:180px; height:180px; border-radius:50%; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:2px; text-transform:uppercase; position:relative; transition:all .3s; margin:0 auto; background:linear-gradient(135deg,#4a0e8c,#6c3fc5); color:white; box-shadow:0 0 40px rgba(108,63,197,.6),0 0 80px rgba(108,63,197,.3); }
+  .big-call-btn::before { content:''; position:absolute; inset:-4px; border-radius:50%; background:linear-gradient(135deg,#6c3fc5,#06d6ff,#f72585); z-index:-1; animation:spin-border 3s linear infinite; }
+  .big-call-btn::after { content:''; position:absolute; inset:0; border-radius:50%; background:linear-gradient(135deg,#4a0e8c,#6c3fc5); z-index:-1; }
+  .big-call-btn:hover { transform:scale(1.08); box-shadow:0 0 60px rgba(108,63,197,.8); }
+  .big-call-btn .call-icon { font-size:52px; }
+  @keyframes spin-border { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+  /* ACTIVE CALL */
+  .active-call-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); backdrop-filter:blur(12px); z-index:500; flex-direction:column; align-items:center; justify-content:center; }
+  .active-call-overlay.active { display:flex; }
+  .active-call-box { text-align:center; padding:50px 40px 40px; background:linear-gradient(135deg,var(--bg-card) 0%,#1e1540 100%); border:1px solid var(--border-bright); border-radius:32px; width:90%; max-width:480px; box-shadow:var(--glow-purple); position:relative; overflow:hidden; }
+  .active-call-box::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#6c3fc5,#06d6ff,#f72585,#6c3fc5); background-size:200% 100%; animation:shimmer 2s linear infinite; }
+  @keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+  .call-timer { font-family:'Orbitron',monospace; font-size:48px; font-weight:700; color:var(--purple-glow); margin:20px 0; letter-spacing:4px; text-shadow:0 0 20px rgba(167,139,250,.5); }
+  .call-status-text { font-size:14px; color:var(--text-secondary); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+  .muted-indicator { display:inline-flex; align-items:center; gap:6px; background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.4); border-radius:20px; padding:4px 12px; font-size:12px; color:#ef4444; opacity:0; transition:opacity .3s; letter-spacing:1px; text-transform:uppercase; margin-top:8px; }
+  .muted-indicator.visible { opacity:1; }
+  .call-controls { display:flex; gap:20px; justify-content:center; margin-top:28px; flex-wrap:wrap; }
+  .ctrl-btn { width:64px; height:64px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:24px; transition:all .2s; }
+  .ctrl-btn-mute { background:rgba(139,92,246,.2); border:1px solid rgba(139,92,246,.4); color:var(--purple-glow); }
+  .ctrl-btn-mute.muted { background:rgba(239,68,68,.2); border-color:rgba(239,68,68,.4); color:#ef4444; }
+  .ctrl-btn-mute:hover,.ctrl-btn-hear:hover,.ctrl-btn-gift:hover { transform:scale(1.1); }
+  .ctrl-btn-end { background:linear-gradient(135deg,#7f1d1d,#ef4444); color:white; box-shadow:0 4px 20px rgba(239,68,68,.4); }
+  .ctrl-btn-end:hover { transform:scale(1.1); }
+  .ctrl-btn-hear { background:rgba(6,214,255,.15); border:1px solid rgba(6,214,255,.3); color:var(--cyan); }
+  .ctrl-btn-gift { background:rgba(255,215,0,.15); border:1px solid rgba(255,215,0,.4); color:var(--gold); }
+  .ctrl-btn-notify { background:rgba(247,37,133,.15); border:1px solid rgba(247,37,133,.4); color:var(--pink); }
+  .ctrl-btn-notify:hover { transform:scale(1.1); }
+
+  /* STATUS BANNER in call */
+  .call-status-banner { display:none; margin:12px auto 0; padding:10px 20px; border-radius:14px; background:rgba(255,30,30,.18); border:1.5px solid #ff2222; color:#ff5555; font-family:'Orbitron',monospace; font-size:13px; letter-spacing:2px; box-shadow:0 0 20px rgba(255,0,0,.3); animation: bannerPulse 1.5s ease-in-out infinite; max-width:340px; text-align:center; }
+  .call-status-banner.active { display:block; }
+  @keyframes bannerPulse { 0%,100%{box-shadow:0 0 20px rgba(255,0,0,.3)} 50%{box-shadow:0 0 35px rgba(255,0,0,.6)} }
+
+  /* STATUS MODAL */
+  .status-buttons-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .status-option { padding:14px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:14px; cursor:pointer; transition:all .2s; font-size:14px; color:var(--text-secondary); text-align:center; font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:1px; }
+  .status-option:hover { background:rgba(247,37,133,.15); border-color:rgba(247,37,133,.5); color:var(--pink); transform:scale(1.03); }
+  .status-option.active-status { background:rgba(255,50,50,.2); border-color:#ff4444; color:#ff6666; }
+
+  /* INCOMING CALL */
+  .incoming-call { display:none; position:fixed; bottom:30px; right:30px; background:linear-gradient(135deg,var(--bg-card),#1e1540); border:1px solid var(--border-bright); border-radius:20px; padding:20px 24px; z-index:600; box-shadow:var(--glow-purple); animation:slideIn .4s ease; min-width:280px; }
+  .incoming-call.active { display:block; }
+  @keyframes slideIn { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+  .incoming-title { font-size:12px; color:var(--text-muted); letter-spacing:2px; margin-bottom:8px; text-transform:uppercase; }
+  .incoming-name { font-family:'Orbitron',monospace; font-size:20px; color:var(--purple-glow); letter-spacing:2px; margin-bottom:16px; }
+  .incoming-ring { animation:ring .5s ease infinite alternate; }
+  @keyframes ring { from{transform:rotate(-10deg)} to{transform:rotate(10deg)} }
+  .incoming-actions { display:flex; gap:12px; }
+  .btn-accept { flex:1; background:linear-gradient(135deg,#14532d,#22c55e); color:white; border:none; border-radius:12px; padding:12px; cursor:pointer; font-size:20px; transition:all .2s; }
+  .btn-reject { flex:1; background:linear-gradient(135deg,#7f1d1d,#ef4444); color:white; border:none; border-radius:12px; padding:12px; cursor:pointer; font-size:20px; transition:all .2s; }
+  .btn-accept:hover,.btn-reject:hover { transform:scale(1.05); }
+
+  /* MINI CALL BAR */
+  .mini-call-bar { display:none; position:fixed; bottom:24px; right:24px; background:linear-gradient(135deg,var(--bg-card),#1e1540); border:1px solid var(--border-bright); border-radius:20px; padding:12px 20px; z-index:600; box-shadow:var(--glow-purple); align-items:center; gap:14px; animation:slideIn .3s ease; min-width:240px; }
+  .mini-call-bar.active { display:flex; }
+  .mini-call-bar-dot { width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,.8); animation:pulse-dot 1s ease-in-out infinite; flex-shrink:0; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+  .mini-call-bar-info { flex:1; }
+  .mini-call-bar-name { font-family:'Orbitron',monospace; font-size:13px; letter-spacing:2px; color:var(--purple-glow); }
+  .mini-call-bar-timer { font-family:'Orbitron',monospace; font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .mini-btn { width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:all .2s; flex-shrink:0; }
+  .mini-btn-mute { background:rgba(139,92,246,.2); border:1px solid rgba(139,92,246,.4); }
+  .mini-btn-mute.muted { background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.5); }
+  .mini-btn-end { background:linear-gradient(135deg,#7f1d1d,#ef4444); }
+  .mini-btn-expand { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); color:var(--text-secondary); font-size:14px; }
+  .mini-btn:hover { transform:scale(1.15); }
+  .call-minimize-btn { position:absolute; top:16px; right:16px; width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08); color:var(--text-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; transition:all .2s; z-index:10; }
+  .call-minimize-btn:hover { background:rgba(239,68,68,.2); border-color:rgba(239,68,68,.5); color:#ef4444; transform:scale(1.1); }
+
+  /* PROFILE PANEL */
+  #panel-profile { padding:40px; overflow-y:auto; }
+  .profile-header { border-radius:24px; padding:0; text-align:center; margin-bottom:24px; position:relative; overflow:hidden; }
+  .profile-header::before { display:none; }
+
+  /* PROFILE BANNER */
+  .profile-banner-wrap { position:relative; width:100%; height:200px; border-radius:24px 24px 0 0; overflow:hidden; background:linear-gradient(135deg,#1e1540,#2d1f6e,#0d1b3e); cursor:pointer; }
+  .profile-banner-img { width:100%; height:100%; object-fit:cover; display:block; }
+  .profile-banner-canvas { width:100%; height:100%; display:block; }
+  .profile-banner-overlay { position:absolute; inset:0; background:rgba(0,0,0,0); transition:background .3s; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .3s; }
+  .profile-banner-wrap:hover .profile-banner-overlay { opacity:1; background:rgba(0,0,0,.4); }
+  .profile-banner-edit-btn { background:rgba(0,0,0,.7); border:1px solid rgba(255,255,255,.3); border-radius:14px; padding:10px 20px; color:white; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:2px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all .2s; }
+  .profile-banner-edit-btn:hover { background:rgba(108,63,197,.8); border-color:var(--purple-glow); box-shadow:var(--glow-purple); }
+  .profile-banner-default { position:absolute; inset:0; background:linear-gradient(135deg,#1e1540 0%,#2d1f6e 40%,#0d1b3e 80%,#06d6ff11 100%); display:flex; align-items:center; justify-content:center; }
+  .profile-banner-default-text { font-family:'Orbitron',monospace; font-size:11px; letter-spacing:4px; color:rgba(255,255,255,.15); text-transform:uppercase; }
+  .profile-header-inner { padding:0 40px 32px; background:linear-gradient(180deg,rgba(15,10,30,.6) 0%,rgba(15,10,30,1) 60%); }
+
+  /* PAINT EDITOR WINDOW */
+  .paint-window { display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.95); backdrop-filter:blur(20px); flex-direction:column; }
+  .paint-window.active { display:flex; }
+  .paint-titlebar { height:52px; background:linear-gradient(90deg,#1e1540,#13102a); border-bottom:1px solid var(--border-bright); display:flex; align-items:center; padding:0 20px; gap:16px; flex-shrink:0; }
+  .paint-titlebar-title { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; letter-spacing:3px; color:var(--purple-glow); flex:1; }
+  .paint-close-btn { width:32px; height:32px; border-radius:50%; border:none; background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.4); color:#ef4444; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+  .paint-close-btn:hover { background:rgba(239,68,68,.5); transform:scale(1.1); }
+  .paint-save-btn { padding:8px 20px; border-radius:10px; border:none; background:linear-gradient(135deg,#14532d,#22c55e); color:white; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; cursor:pointer; transition:all .2s; }
+  .paint-save-btn:hover { transform:translateY(-2px); box-shadow:0 4px 15px rgba(34,197,94,.4); }
+  .paint-body { flex:1; display:flex; overflow:hidden; }
+  .paint-toolbar { width:260px; min-width:260px; background:linear-gradient(180deg,#13102a,#0e0b22); border-right:1px solid var(--border); padding:16px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+  .paint-tool-section { }
+  .paint-tool-label { font-size:10px; letter-spacing:3px; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px; }
+  .paint-tools-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .paint-tool-btn { aspect-ratio:1; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,.04); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; transition:all .2s; color:var(--text-secondary); }
+  .paint-tool-btn:hover { border-color:var(--border-bright); background:rgba(139,92,246,.15); color:var(--text-primary); }
+  .paint-tool-btn.active { border-color:var(--purple-bright); background:rgba(139,92,246,.25); color:var(--purple-glow); box-shadow:var(--glow-purple); }
+  .paint-palette { display:flex; flex-wrap:wrap; gap:6px; }
+  .paint-color-swatch { width:28px; height:28px; border-radius:8px; cursor:pointer; border:2px solid transparent; transition:all .15s; }
+  .paint-color-swatch:hover { transform:scale(1.15); }
+  .paint-color-swatch.selected { border-color:white; box-shadow:0 0 10px rgba(255,255,255,.5); transform:scale(1.1); }
+  .paint-color-custom { width:28px; height:28px; border-radius:8px; border:2px dashed rgba(255,255,255,.3); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all .15s; }
+  .paint-color-custom:hover { border-color:white; transform:scale(1.1); }
+  .paint-size-slider { width:100%; accent-color:var(--purple-bright); }
+  .paint-size-preview { width:100%; height:32px; display:flex; align-items:center; justify-content:center; }
+  .paint-size-dot { border-radius:50%; background:white; transition:all .2s; }
+  .paint-canvas-wrap { flex:1; display:flex; align-items:center; justify-content:center; background:repeating-conic-gradient(rgba(255,255,255,.03) 0% 25%,transparent 0% 50%) 0 0/20px 20px; position:relative; overflow:hidden; }
+  .paint-canvas { cursor:crosshair; border-radius:12px; box-shadow:0 0 60px rgba(108,63,197,.3), 0 0 0 1px rgba(139,92,246,.2); image-rendering:pixelated; max-width:calc(100vw - 280px); max-height:calc(100vh - 52px - 60px); }
+  .paint-bottom-bar { height:44px; background:#13102a; border-top:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:20px; flex-shrink:0; font-size:12px; color:var(--text-muted); letter-spacing:1px; }
+  .paint-bottom-bar span { font-family:'Orbitron',monospace; font-size:11px; }
+  .paint-upload-pc-btn { padding:6px 14px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,.05); color:var(--text-secondary); font-size:12px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:1px; transition:all .2s; }
+  .paint-upload-pc-btn:hover { border-color:var(--border-bright); color:var(--text-primary); }
+  .paint-current-colors { display:flex; align-items:center; gap:8px; }
+  .paint-fg-color { width:24px; height:24px; border-radius:6px; border:2px solid rgba(255,255,255,.4); cursor:pointer; }
+  .paint-bg-color { width:18px; height:18px; border-radius:4px; border:2px solid rgba(255,255,255,.2); cursor:pointer; margin-left:-12px; margin-top:8px; }
+  .paint-swap-btn { font-size:14px; cursor:pointer; background:none; border:none; color:var(--text-muted); transition:color .2s; }
+  .paint-swap-btn:hover { color:white; }
+  .paint-opacity-row { display:flex; align-items:center; gap:8px; }
+  .paint-opacity-row label { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+  .paint-opacity-val { font-family:'Orbitron',monospace; font-size:11px; color:var(--cyan); min-width:30px; }
+  .profile-big-avatar { width:120px; height:120px; border-radius:50%; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:52px; cursor:pointer; position:relative; border:3px solid rgba(139,92,246,.5); box-shadow:var(--glow-purple); overflow:hidden; }
+  .profile-big-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .avatar-overlay { position:absolute; inset:0; background:rgba(0,0,0,.6); border-radius:50%; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s; font-size:24px; }
+  .profile-big-avatar:hover .avatar-overlay { opacity:1; }
+  .profile-nick { font-family:'Orbitron',monospace; font-size:28px; font-weight:900; letter-spacing:3px; margin-bottom:8px; }
+  .profile-desc { color:var(--text-secondary); font-size:15px; margin-bottom:16px; line-height:1.5; }
+  .profile-stars-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(255,215,0,.1); border:1px solid rgba(255,215,0,.3); border-radius:20px; padding:6px 16px; font-size:14px; color:var(--gold); margin-bottom:16px; }
+
+  /* MUSIC PLAYER in profile */
+  .profile-music-player { background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; align-items:center; gap:14px; transition:all .2s; position:relative; overflow:hidden; }
+  .profile-music-player::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(139,92,246,.08),rgba(6,214,255,.05)); opacity:0; transition:opacity .3s; }
+  .profile-music-player:hover::before { opacity:1; }
+  .music-play-btn { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#6c3fc5,#8b5cf6); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; transition:all .2s; box-shadow:0 0 15px rgba(139,92,246,.4); }
+  .music-play-btn:hover { transform:scale(1.1); }
+  .music-info { flex:1; min-width:0; }
+  .music-title { font-size:14px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:4px; }
+  .music-artist { font-size:11px; color:var(--text-muted); letter-spacing:1px; }
+  .music-bars { display:flex; align-items:flex-end; gap:2px; height:20px; }
+  .music-bar-el { width:3px; background:var(--purple-bright); border-radius:2px; transition:height .15s; }
+  .music-bar-el.playing { animation:musicBar var(--dur,.4s) ease-in-out infinite alternate; }
+  @keyframes musicBar { from{height:3px} to{height:18px} }
+  .music-upload-btn { background:rgba(255,255,255,.07); border:1px solid var(--border); border-radius:10px; padding:8px 14px; font-size:12px; color:var(--text-secondary); cursor:pointer; transition:all .2s; white-space:nowrap; font-family:'Rajdhani',sans-serif; letter-spacing:1px; }
+  .music-upload-btn:hover { border-color:var(--border-bright); color:var(--text-primary); }
+  .music-progress { margin-top:8px; }
+  .music-progress-bar { width:100%; height:3px; background:rgba(255,255,255,.1); border-radius:2px; cursor:pointer; }
+  .music-progress-fill { height:100%; background:linear-gradient(90deg,var(--purple-accent),var(--cyan)); border-radius:2px; width:0%; transition:width .5s linear; }
+
+  .profile-form { display:grid; gap:16px; }
+  .form-group label { display:block; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+  textarea.input-field { resize:vertical; min-height:80px; }
+
+  /* GIFTS DISPLAY in profile */
+  .received-gifts { margin-top:20px; }
+  .gifts-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .gift-badge { background:rgba(255,215,0,.1); border:1px solid rgba(255,215,0,.3); border-radius:12px; padding:8px 14px; font-size:13px; color:var(--gold); display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all .2s; }
+  .gift-badge:hover { box-shadow:var(--glow-gold); transform:translateY(-2px); }
+  .gift-badge .gift-from-name { font-size:10px; color:var(--text-muted); margin-top:2px; }
+
+  /* ADMIN PANEL */
+  #panel-admin { padding:32px; overflow-y:auto; }
+  #panel-admin h2 { font-family:'Orbitron',monospace; font-size:24px; letter-spacing:4px; color:var(--gold); margin-bottom:24px; display:flex; align-items:center; gap:12px; }
+  .admin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+  .admin-card { background:linear-gradient(135deg,var(--bg-card),var(--purple-dark)); border:1px solid var(--border); border-radius:20px; padding:28px; transition:all .2s; }
+  .admin-card:hover { border-color:var(--border-bright); box-shadow:var(--glow-purple); }
+  .admin-card h3 { font-family:'Orbitron',monospace; font-size:14px; letter-spacing:2px; color:var(--purple-glow); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .toggle-row:last-of-type { border-bottom:none; }
+  .toggle-label { font-size:14px; color:var(--text-secondary); }
+  .toggle { width:48px; height:26px; background:rgba(255,255,255,.1); border-radius:20px; cursor:pointer; position:relative; transition:background .2s; border:none; }
+  .toggle::after { content:''; position:absolute; width:20px; height:20px; background:white; border-radius:50%; top:3px; left:3px; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .toggle.on { background:linear-gradient(90deg,var(--purple-accent),var(--purple-bright)); }
+  .toggle.on::after { transform:translateX(22px); }
+
+  .voice-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .voice-opt { padding:10px 8px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:10px; cursor:pointer; text-align:center; font-size:12px; color:var(--text-secondary); transition:all .2s; letter-spacing:1px; }
+  .voice-opt:hover, .voice-opt.selected { background:rgba(139,92,246,.2); border-color:var(--border-bright); color:var(--text-primary); }
+  .voice-opt .v-icon { font-size:20px; display:block; margin-bottom:4px; }
+  /* LIVE indicator for voice */
+  .voice-live-indicator { display:inline-flex; align-items:center; gap:6px; background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.3); border-radius:10px; padding:4px 10px; font-size:11px; color:#22c55e; margin-top:10px; letter-spacing:1px; }
+  .voice-live-dot { width:6px; height:6px; border-radius:50%; background:#22c55e; animation:pulse-dot 1s ease-in-out infinite; }
+
+  .sound-board { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .sound-btn { padding:12px 8px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:10px; cursor:pointer; text-align:center; font-size:11px; color:var(--text-secondary); transition:all .2s; letter-spacing:1px; }
+  .sound-btn:hover { background:rgba(108,63,197,.2); border-color:var(--border-bright); color:var(--text-primary); transform:scale(1.05); }
+  .sound-btn .s-icon { font-size:24px; display:block; margin-bottom:4px; }
+
+  .admin-stat { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .admin-stat:last-child { border-bottom:none; }
+  .stat-label { font-size:13px; color:var(--text-muted); letter-spacing:1px; }
+  .stat-value { font-family:'Orbitron',monospace; font-size:16px; color:var(--gold); }
+
+  /* STARS CONTROL */
+  .stars-control { display:flex; gap:8px; margin-top:12px; align-items:center; flex-wrap:wrap; }
+  .stars-control input { flex:1; min-width:80px; background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:10px; padding:8px 12px; color:var(--text-primary); font-family:'Orbitron',monospace; font-size:14px; outline:none; }
+  .stars-control input:focus { border-color:var(--gold); }
+  .stars-control button { padding:8px 14px; border-radius:10px; border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; background:linear-gradient(135deg,#92400e,#ffd700); color:#1a0e00; transition:all .2s; white-space:nowrap; }
+  .stars-control button:hover { transform:scale(1.05); }
+
+  /* GIFT SENDER IN ADMIN */
+  .admin-gift-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+  .admin-gift-opt { padding:14px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:center; transition:all .2s; }
+  .admin-gift-opt:hover { border-color:var(--gold); box-shadow:var(--glow-gold); }
+  .admin-gift-opt .ag-icon { font-size:28px; display:block; margin-bottom:6px; }
+  .admin-gift-opt .ag-name { font-size:12px; color:var(--text-secondary); }
+  .admin-gift-opt .ag-price { font-size:11px; color:var(--gold); margin-top:2px; }
+
+  /* CUSTOM GIFT */
+  .custom-gift-preview { width:60px; height:60px; border-radius:12px; object-fit:cover; border:2px solid var(--border); margin:8px 0; display:none; }
+
+  /* KEYBINDS */
+  .keybind-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.05); gap:12px; }
+  .keybind-label { font-size:14px; color:var(--text-secondary); flex:1; }
+  .keybind-btn { min-width:90px; padding:7px 12px; background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); font-family:'Orbitron',monospace; font-size:11px; letter-spacing:1px; cursor:pointer; text-align:center; transition:all .2s; text-transform:uppercase; }
+  .keybind-btn:hover { border-color:var(--purple-accent); background:rgba(139,92,246,.12); }
+  .keybind-btn.listening { border-color:var(--cyan); background:rgba(6,214,255,.12); color:var(--cyan); animation:pulse-border .8s ease infinite alternate; }
+  @keyframes pulse-border { from{box-shadow:0 0 0 0 rgba(6,214,255,.4)} to{box-shadow:0 0 0 6px rgba(6,214,255,0)} }
+  .keybind-clear { width:28px; height:28px; border-radius:50%; border:1px solid rgba(239,68,68,.3); background:rgba(239,68,68,.1); color:#ef4444; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all .2s; flex-shrink:0; }
+  .keybind-clear:hover { background:rgba(239,68,68,.25); transform:scale(1.1); }
+  .keybind-hint { font-size:11px; color:var(--text-muted); letter-spacing:1px; margin-top:8px; }
+
+  /* SECTION TITLE */
+  .section-title { font-family:'Orbitron',monospace; font-size:13px; letter-spacing:3px; color:var(--text-muted); text-transform:uppercase; margin:16px 8px 8px; }
+
+  /* VIEW PROFILE MODAL */
+  .view-profile-box { background:linear-gradient(160deg,#0a0d2e 0%,#0d1b3e 50%,#13102a 100%); border:1px solid rgba(76,126,243,.4); border-radius:28px; padding:0; width:90%; max-width:440px; overflow:hidden; box-shadow:var(--glow-blue),0 20px 60px rgba(0,0,0,.5); animation:modalIn .3s ease; max-height:90vh; overflow-y:auto; }
+  .vp-header { background:linear-gradient(135deg,#0d1b3e,#1a2d6b); padding:40px 30px 30px; text-align:center; position:relative; }
+  .vp-header::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#3b5bdb,#06d6ff,#a78bfa); }
+  .vp-avatar { width:100px; height:100px; border-radius:50%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:44px; border:3px solid rgba(76,126,243,.5); box-shadow:var(--glow-blue); overflow:hidden; }
+  .vp-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .vp-name { font-family:'Orbitron',monospace; font-size:24px; letter-spacing:3px; color:var(--blue-bright); margin-bottom:8px; }
+  .vp-desc { color:var(--text-secondary); font-size:14px; line-height:1.5; margin-bottom:12px; }
+  .vp-stars { color:var(--gold); font-size:13px; margin-bottom:14px; }
+
+  /* Music player in view profile */
+  .vp-music-player { background:rgba(255,255,255,.07); border:1px solid var(--border); border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .2s; }
+  .vp-music-player:hover { border-color:var(--border-bright); }
+  .vp-play-btn { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#3b5bdb,#06d6ff); border:none; cursor:pointer; font-size:14px; flex-shrink:0; }
+  .vp-music-info { flex:1; min-width:0; }
+  .vp-music-title { font-size:13px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vp-music-sub { font-size:10px; color:var(--text-muted); margin-top:2px; }
+  .vp-body { padding:24px 30px; }
+  .gifts-section { margin-top:8px; }
+  .gifts-title { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px; }
+  .gift-item { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; transition:all .2s; }
+  .gift-item:hover { border-color:var(--gold); box-shadow:0 0 20px rgba(255,215,0,.2); }
+  .gift-icon { font-size:32px; }
+  .gift-info { flex:1; }
+  .gift-name { font-size:14px; font-weight:600; color:var(--text-primary); }
+  .gift-from { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .gift-sig { font-size:11px; color:var(--purple-glow); font-style:italic; margin-top:3px; }
+
+  /* GIFT MODAL */
+  .gift-shop-grid { display:grid; gap:12px; margin-top:12px; }
+  .gift-shop-item { display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.05); border:2px solid var(--border); border-radius:16px; padding:16px; cursor:pointer; transition:all .3s; }
+  .gift-shop-item:hover { border-color:var(--gold); box-shadow:var(--glow-gold); transform:translateY(-2px); }
+  .gift-shop-item.selected { border-color:var(--gold); background:rgba(255,215,0,.08); }
+  .gift-shop-icon { font-size:38px; flex-shrink:0; }
+  .gift-shop-info { flex:1; }
+  .gift-shop-name { font-size:15px; font-weight:700; color:var(--text-primary); }
+  .gift-shop-price { font-size:13px; color:var(--gold); margin-top:4px; }
+  .gift-shop-custom { border-style:dashed; }
+  .gift-sig-input { width:100%; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text-primary); font-family:'Rajdhani',sans-serif; font-size:14px; outline:none; margin-top:14px; }
+  .gift-sig-input:focus { border-color:var(--gold); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(100px); background:linear-gradient(135deg,var(--bg-card),#1e1540); border:1px solid var(--border-bright); border-radius:16px; padding:14px 24px; font-size:14px; color:var(--text-primary); z-index:9999; transition:transform .3s; letter-spacing:1px; box-shadow:var(--glow-purple); white-space:nowrap; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* VOLUME */
+  .volume-bar { display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .volume-bar label { font-size:12px; color:var(--text-muted); min-width:60px; letter-spacing:1px; }
+  input[type=range] { flex:1; -webkit-appearance:none; background:rgba(255,255,255,.1); border-radius:5px; height:4px; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--purple-bright); cursor:pointer; box-shadow:0 0 8px rgba(139,92,246,.5); }
+
+  /* BIRD SOUND TOGGLE */
+  .bird-toggle { display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 14px; background:rgba(34,197,94,.07); border:1px solid rgba(34,197,94,.2); border-radius:12px; }
+  .bird-toggle label { font-size:13px; color:var(--text-secondary); flex:1; }
+
+  /* ANIMATIONS */
+  @keyframes fadeInDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--purple-dark); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--purple-accent); }
+
+  /* GIFT ANIMATION */
+  .gift-fly { position:fixed; font-size:40px; z-index:9998; pointer-events:none; animation:giftFly 1.5s ease forwards; }
+  @keyframes giftFly { 0%{transform:scale(0) translateY(0);opacity:1} 60%{transform:scale(1.3) translateY(-100px);opacity:1} 100%{transform:scale(0.5) translateY(-200px);opacity:0} }
+
+  @media (max-width:600px) {
+    .accounts-grid { grid-template-columns:1fr; max-width:340px; }
+    .sidebar { width:220px; min-width:220px; }
+    .admin-grid { grid-template-columns:1fr; }
+  }
+
+  /* ===== WALLPAPER PICKER ===== */
+  .wallpaper-btn { position:fixed; bottom:90px; left:16px; width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#6c3fc5,#06d6ff); border:none; cursor:pointer; font-size:20px; z-index:400; box-shadow:var(--glow-purple); transition:all .2s; display:none; }
+  .wallpaper-btn:hover { transform:scale(1.1); }
+  .wallpaper-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+  .wp-opt { width:100%; aspect-ratio:16/9; border-radius:10px; cursor:pointer; border:2px solid transparent; transition:all .2s; position:relative; overflow:hidden; }
+  .wp-opt:hover,.wp-opt.selected { border-color:var(--purple-bright); box-shadow:var(--glow-purple); transform:scale(1.04); }
+  .wp-opt span { position:absolute; bottom:4px; left:0; right:0; text-align:center; font-size:10px; color:white; letter-spacing:1px; text-shadow:0 1px 4px #000; }
+  .wp-custom-label { display:block; width:100%; padding:10px; background:rgba(255,255,255,.06); border:1px dashed var(--border); border-radius:10px; text-align:center; cursor:pointer; font-size:13px; color:var(--text-secondary); letter-spacing:1px; margin-top:8px; transition:all .2s; font-family:'Rajdhani',sans-serif; }
+  .wp-custom-label:hover { border-color:var(--border-bright); color:var(--text-primary); }
+
+  /* ===== CALL CALENDAR ===== */
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px; }
+  .cal-header { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px; }
+  .cal-day-name { text-align:center; font-size:10px; color:var(--text-muted); letter-spacing:1px; padding:4px 0; }
+  .cal-cell { aspect-ratio:1; border-radius:8px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.05); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:var(--text-muted); cursor:default; transition:all .2s; position:relative; }
+  .cal-cell.has-call { background:rgba(108,63,197,.25); border-color:rgba(139,92,246,.5); color:var(--purple-glow); cursor:pointer; }
+  .cal-cell.has-call:hover { box-shadow:var(--glow-purple); transform:scale(1.08); }
+  .cal-cell.today { border-color:var(--cyan); }
+  .cal-cell .cal-dur { font-size:8px; color:var(--purple-glow); margin-top:2px; }
+  .cal-cell.has-call.long { background:rgba(247,37,133,.2); border-color:rgba(247,37,133,.5); color:var(--pink); }
+  .cal-legend { display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--text-muted); flex-wrap:wrap; }
+  .cal-legend-dot { width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:4px; }
+  .cal-month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-month-nav button { background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:8px; color:var(--text-secondary); font-size:16px; width:32px; height:32px; cursor:pointer; transition:all .2s; }
+  .cal-month-nav button:hover { border-color:var(--border-bright); color:var(--text-primary); }
+  .cal-month-title { font-family:'Orbitron',monospace; font-size:13px; color:var(--purple-glow); letter-spacing:2px; }
+
+  /* ===== VOLUME SLIDER (partner) ===== */
+  .partner-vol-row { display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 0; border-top:1px solid rgba(255,255,255,.06); }
+  .partner-vol-row label { font-size:13px; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
+  .partner-vol-row input[type=range] { flex:1; accent-color:var(--purple-bright); }
+  .partner-vol-val { font-family:'Orbitron',monospace; font-size:12px; color:var(--gold); min-width:32px; text-align:right; }
+
+  /* ===== RECORD STREAK ===== */
+  .record-card { background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(247,37,133,.05)); border:1px solid rgba(255,215,0,.25); border-radius:16px; padding:18px; margin-top:16px; }
+  .record-title { font-family:'Orbitron',monospace; font-size:12px; letter-spacing:2px; color:var(--gold); margin-bottom:12px; }
+  .record-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .record-row:last-child { border-bottom:none; }
+  .record-label { font-size:13px; color:var(--text-muted); }
+  .record-val { font-family:'Orbitron',monospace; font-size:15px; color:var(--gold); }
+  .record-val.pink { color:var(--pink); }
+  .record-val.cyan { color:var(--cyan); }
+  .new-record-badge { background:linear-gradient(135deg,#92400e,#ffd700); color:#1a0e00; font-size:11px; letter-spacing:1px; padding:2px 8px; border-radius:10px; font-weight:700; margin-left:8px; animation:pulse-dot 1s infinite; }
+
+  /* ===== USERS ADMIN TABLE ===== */
+  .users-table { width:100%; border-collapse:collapse; margin-top:12px; }
+  .users-table th { font-family:'Orbitron',monospace; font-size:10px; letter-spacing:2px; color:var(--text-muted); text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+  .users-table td { padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.04); font-size:13px; vertical-align:middle; }
+  .users-table tr:last-child td { border-bottom:none; }
+  .user-status-badge { font-size:10px; padding:2px 8px; border-radius:10px; letter-spacing:1px; }
+  .user-status-badge.online { background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.4); color:#22c55e; }
+  .user-status-badge.offline { background:rgba(255,255,255,.05); border:1px solid var(--border); color:var(--text-muted); }
+  .user-status-badge.banned { background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.4); color:#ef4444; }
+  .ban-btn { padding:5px 10px; border-radius:8px; border:none; cursor:pointer; font-size:11px; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1px; transition:all .2s; }
+  .ban-btn.ban { background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.5); color:#ef4444; }
+  .ban-btn.ban:hover { background:rgba(239,68,68,.4); }
+  .ban-btn.unban { background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.5); color:#22c55e; }
+  .ban-btn.unban:hover { background:rgba(34,197,94,.4); }
+
+  /* ===== FORGOT PASSWORD ===== */
+  .forgot-link { color:var(--purple-glow); font-size:12px; cursor:pointer; text-decoration:underline; margin-top:8px; display:block; text-align:center; }
+  .forgot-link:hover { color:var(--cyan); }
+  .code-input { letter-spacing:8px; font-family:'Orbitron',monospace; font-size:22px; text-align:center; }
+
+  /* volume in call controls */
+  .vol-in-call { display:flex; align-items:center; gap:8px; margin-top:14px; padding:10px 16px; background:rgba(255,255,255,.04); border-radius:12px; }
+  .vol-in-call label { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+  .vol-in-call input { flex:1; accent-color:var(--cyan); }
+  .vol-in-call span { font-family:'Orbitron',monospace; font-size:11px; color:var(--cyan); min-width:28px; }
+</style>
+</head>
+<body>
+
+<div class="bg-stars"></div>
+<div class="bg-grid"></div>
+
+<!-- ====== WELCOME SCREEN ====== -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-logo">
+    <div class="logo-symbol">🌌</div>
+    <h1>2 МИРА</h1>
+    <p>✦ голосовой мессенджер v3 ✦</p>
+  </div>
+  <div class="accounts-grid">
+    <div class="account-card soyuz" onclick="selectAccount('soyuz')">
+      <div class="account-avatar" id="welcome-soyuz-avatar">🛸</div>
+      <div class="account-name" id="welcome-soyuz-name">СОЮЗ</div>
+      <div class="account-badge">👑 ADMIN</div>
+      <div class="account-stars" id="welcome-soyuz-stars">⭐ ... звёзд</div>
+      <button class="btn btn-primary">🔐 Войти</button>
+    </div>
+    <div class="account-card orbita" onclick="selectAccount('orbita')">
+      <div class="account-avatar" id="welcome-orbita-avatar">🪐</div>
+      <div class="account-name" id="welcome-orbita-name">ОРБИТА</div>
+      <div class="account-badge">🌟 Участник</div>
+      <div class="account-stars" id="welcome-orbita-stars">⭐ ... звёзд</div>
+      <button class="btn btn-blue">🔐 Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MAIN APP SCREEN ====== -->
+<div id="screen-main" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><span>2 МИРА</span></div>
+
+    <div class="section-title">Навигация</div>
+    <button class="nav-btn active" onclick="showPanel('call')"><span class="nav-icon">📞</span> Звонок</button>
+    <button class="nav-btn" onclick="showPanel('profile')"><span class="nav-icon">👤</span> Профиль</button>
+    <button id="nav-admin" class="nav-btn" onclick="showPanel('admin')" style="display:none"><span class="nav-icon">⚡</span> Админ</button>
+    <button class="nav-btn" onclick="openCalendarModal()"><span class="nav-icon">📅</span> Календарь</button>
+    <button class="nav-btn" onclick="openModal('modal-wallpaper')"><span class="nav-icon">🖼️</span> Обои</button>
+
+    <div class="section-title" style="margin-top:12px">Участники</div>
+    <button class="nav-btn" onclick="viewUserProfile()">
+      <span class="nav-icon" id="other-avatar-sidebar">🪐</span>
+      <span id="other-name-sidebar">ОРБИТА</span>
+    </button>
+
+    <div class="sidebar-user" onclick="showPanel('profile')">
+      <div class="sidebar-avatar" id="sidebar-my-avatar"><div class="online-dot"></div></div>
+      <div class="sidebar-user-info">
+        <div class="u-name" id="sidebar-my-name">СОЮЗ</div>
+        <div class="u-status">● В сети</div>
+        <div class="sidebar-stars" id="sidebar-my-stars">⭐ 1000</div>
+      </div>
+      <button class="logout-btn" onclick="logout(event)">⏻</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+
+    <!-- ======== CALL PANEL ======== -->
+    <div id="panel-call" class="panel active">
+      <div class="call-hero">
+        <div style="position:relative;display:inline-block">
+          <div class="call-target-avatar" id="call-target-avatar">🪐</div>
+        </div>
+        <div class="call-target-name" id="call-target-name">ОРБИТА</div>
+        <div class="call-target-status" id="call-target-status">● В сети</div>
+      </div>
+      <button class="big-call-btn" id="big-call-btn" onclick="startCall()">
+        <span class="call-icon">📞</span>
+        <span>ПОЗВОНИТЬ</span>
+      </button>
+    </div>
+
+    <!-- ======== PROFILE PANEL ======== -->
+    <div id="panel-profile" class="panel">
+      <div class="profile-header" id="profile-header">
+        <!-- BANNER -->
+        <div class="profile-banner-wrap" id="profile-banner-wrap" onclick="openBannerEditor()">
+          <div class="profile-banner-default" id="profile-banner-default">
+            <canvas id="profile-banner-canvas" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+          <div class="profile-banner-overlay">
+            <button class="profile-banner-edit-btn" onclick="openBannerEditor(event)">✏️ Изменить шапку</button>
+          </div>
+        </div>
+
+        <div class="profile-header-inner">
+        <div class="profile-big-avatar" onclick="changeAvatar()">
+          <div id="profile-avatar-display">🛸</div>
+          <div class="avatar-overlay">📷</div>
+        </div>
+        <div class="profile-nick" id="profile-nick-display">СОЮЗ</div>
+        <div class="profile-desc" id="profile-desc-display">Нет описания</div>
+        <div class="profile-stars-badge" id="profile-stars-badge">⭐ <span id="profile-stars-count">1000</span> звёзд</div>
+
+        <!-- MUSIC PLAYER -->
+        <div class="profile-music-player" id="profile-music-player">
+          <button class="music-play-btn" id="music-play-btn" onclick="toggleMusic()">▶</button>
+          <div class="music-info">
+            <div class="music-title" id="profile-music-title">Нет музыки</div>
+            <div class="music-artist" id="profile-music-artist">загрузите MP3 ниже ↓</div>
+            <div class="music-progress">
+              <div class="music-progress-bar" onclick="seekMusic(event)">
+                <div class="music-progress-fill" id="music-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="music-bars" id="music-bars">
+            <div class="music-bar-el" style="--dur:.3s;height:5px"></div>
+            <div class="music-bar-el" style="--dur:.4s;height:8px"></div>
+            <div class="music-bar-el" style="--dur:.5s;height:12px"></div>
+            <div class="music-bar-el" style="--dur:.35s;height:7px"></div>
+            <div class="music-bar-el" style="--dur:.45s;height:10px"></div>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="music-upload-btn" for="music-file-input">📁 Загрузить MP3 с ПК</label>
+        </div>
+        </div><!-- end profile-header-inner -->
+      </div>
+
+      <div class="profile-form">
+        <div class="form-group">
+          <label>🏷️ Никнейм</label>
+          <input class="input-field" id="edit-nick" placeholder="Ваш ник..." />
+        </div>
+        <div class="form-group">
+          <label>📧 Email (для восстановления пароля)</label>
+          <input class="input-field" type="email" id="edit-email" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label>📝 Описание</label>
+          <textarea class="input-field" id="edit-desc" placeholder="Расскажи о себе..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>🔑 Изменить пароль</label>
+          <input class="input-field" type="password" id="edit-pass" placeholder="Новый пароль..." />
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Сохранить профиль</button>
+      </div>
+
+      <!-- RECEIVED GIFTS -->
+      <div class="received-gifts" id="received-gifts-section">
+        <div class="section-title" style="margin-left:0">🎁 Полученные подарки</div>
+        <div class="gifts-row" id="my-gifts-display"></div>
+      </div>
+    </div>
+
+    <!-- ======== ADMIN PANEL ======== -->
+    <div id="panel-admin" class="panel">
+      <h2>⚡ АДМИН ПАНЕЛЬ</h2>
+      <div class="admin-grid">
+
+        <!-- STATS -->
+        <div class="admin-card">
+          <h3>📊 Статистика</h3>
+          <div class="admin-stat"><span class="stat-label">Звонков сегодня</span><span class="stat-value" id="stat-calls">0</span></div>
+          <div class="admin-stat"><span class="stat-label">Время в звонке</span><span class="stat-value" id="stat-time">00:00</span></div>
+          <div class="admin-stat"><span class="stat-label">Мои звёзды</span><span class="stat-value" id="admin-my-stars">1000 ⭐</span></div>
+          <div class="admin-stat"><span class="stat-label">Звёзды Орбиты</span><span class="stat-value" id="admin-other-stars">1000 ⭐</span></div>
+          <div class="admin-stat"><span class="stat-label">Версия</span><span class="stat-value">v3.0</span></div>
+        </div>
+
+        <!-- VOICE SETTINGS -->
+        <div class="admin-card">
+          <h3>🎙️ Голос (реальный)</h3>
+          <div class="toggle-row">
+            <span class="toggle-label">Слышать себя</span>
+            <button class="toggle" id="toggle-self-hear" onclick="toggleSelfHear(this)"></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Изменение голоса</span>
+            <button class="toggle" id="toggle-voice-fx" onclick="toggleVoiceFx(this)"></button>
+          </div>
+          <div id="voice-live-badge" style="display:none" class="voice-live-indicator"><div class="voice-live-dot"></div> ГОЛОС ИЗМЕНЁН В РЕАЛЬНОМ ВРЕМЕНИ</div>
+          <div class="voice-selector" id="voice-selector" style="opacity:.4;pointer-events:none;">
+            <div class="voice-opt selected" onclick="selectVoice(this,'normal')"><span class="v-icon">🎤</span>Обычный</div>
+            <div class="voice-opt" onclick="selectVoice(this,'deep')"><span class="v-icon">👹</span>Грубый</div>
+            <div class="voice-opt" onclick="selectVoice(this,'high')"><span class="v-icon">🐭</span>Пискля</div>
+            <div class="voice-opt" onclick="selectVoice(this,'robot')"><span class="v-icon">🤖</span>Робот</div>
+            <div class="voice-opt" onclick="selectVoice(this,'echo')"><span class="v-icon">🌊</span>Эхо</div>
+            <div class="voice-opt" onclick="selectVoice(this,'demon')"><span class="v-icon">😈</span>Демон</div>
+          </div>
+          <div class="volume-bar">
+            <label>Громкость</label>
+            <input type="range" min="0" max="100" value="80" id="volume-slider" oninput="setVolume(this.value)">
+          </div>
+        </div>
+
+        <!-- STARS CONTROL -->
+        <div class="admin-card">
+          <h3>⭐ Управление Звёздами</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Добавить звёзды СОЮЗУ</p>
+          <div class="stars-control">
+            <input type="number" id="stars-amount-me" placeholder="100" min="1">
+            <button onclick="addStars('soyuz', parseInt(document.getElementById('stars-amount-me').value)||100)">+⭐ Мне</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin:14px 0 8px">Добавить звёзды ОРБИТЕ</p>
+          <div class="stars-control">
+            <input type="number" id="stars-amount-other" placeholder="100" min="1">
+            <button onclick="addStars('orbita', parseInt(document.getElementById('stars-amount-other').value)||100)">+⭐ Орбите</button>
+          </div>
+        </div>
+
+        <!-- ADMIN GIFT SENDER -->
+        <div class="admin-card">
+          <h3>🎁 Отправить подарок (Адм.)</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Отправить автоматически без списания звёзд</p>
+          <div class="admin-gift-grid">
+            <div class="admin-gift-opt" onclick="adminSendGift('diamond')"><span class="ag-icon">💎</span><div class="ag-name">Алмаз</div><div class="ag-price">Бесплатно</div></div>
+            <div class="admin-gift-opt" onclick="adminSendGift('mic')"><span class="ag-icon">🎤</span><div class="ag-name">Микрофон</div><div class="ag-price">Бесплатно</div></div>
+            <div class="admin-gift-opt" onclick="adminSendGift('crown')"><span class="ag-icon">👑</span><div class="ag-name">Корона</div><div class="ag-price">Бесплатно</div></div>
+            <div class="admin-gift-opt" onclick="adminSendGift('rocket')"><span class="ag-icon">🚀</span><div class="ag-name">Ракета</div><div class="ag-price">Бесплатно</div></div>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin:10px 0 6px">Подпись от Админа:</p>
+          <input class="input-field" style="margin-bottom:0" id="admin-gift-sig" placeholder="С любовью 💜">
+          <p style="font-size:12px;color:var(--text-muted);margin:10px 0 6px">Отправить кому:</p>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-outline" onclick="adminSendGiftTo('orbita')">→ Орбите</button>
+            <button class="btn btn-sm btn-outline" onclick="adminSendGiftTo('soyuz')">→ Союзу</button>
+          </div>
+        </div>
+
+        <!-- CUSTOM GIFT CREATOR -->
+        <div class="admin-card">
+          <h3>✨ Создать уникальный подарок</h3>
+          <div class="form-group">
+            <label>Название</label>
+            <input class="input-field" id="custom-gift-name" placeholder="Мой особый подарок">
+          </div>
+          <div class="form-group">
+            <label>Цена (звёзды)</label>
+            <input class="input-field" type="number" id="custom-gift-price" placeholder="50" min="1">
+          </div>
+          <div class="form-group">
+            <label>Эмодзи или изображение PNG</label>
+            <input class="input-field" id="custom-gift-emoji" placeholder="🌟 или загрузите PNG ↓">
+            <label for="custom-gift-img" class="music-upload-btn">📁 Загрузить PNG картинку</label>
+            <img id="custom-gift-preview" class="custom-gift-preview">
+          </div>
+          <button class="btn btn-gold" onclick="createCustomGift()">✨ Создать подарок</button>
+        </div>
+
+        <!-- SOUNDBOARD -->
+        <div class="admin-card">
+          <h3>🎧 Звуковая Панель</h3>
+          <div class="sound-board">
+            <button class="sound-btn" onclick="playSound('air')"><span class="s-icon">💨</span>Воздух</button>
+            <button class="sound-btn" onclick="playSound('thunder')"><span class="s-icon">⚡</span>Гроза</button>
+            <button class="sound-btn" onclick="playSound('space')"><span class="s-icon">🚀</span>Космос</button>
+            <button class="sound-btn" onclick="playSound('beep')"><span class="s-icon">📡</span>Сигнал</button>
+            <button class="sound-btn" onclick="playSound('knock')"><span class="s-icon">🚪</span>Стук</button>
+            <button class="sound-btn" onclick="playSound('laugh')"><span class="s-icon">😂</span>Смех</button>
+            <button class="sound-btn" onclick="playSound('bass')"><span class="s-icon">🔊</span>Басс</button>
+            <button class="sound-btn" onclick="playSound('alert')"><span class="s-icon">🚨</span>Тревога</button>
+            <button class="sound-btn" onclick="playSound('glitch')"><span class="s-icon">📺</span>Глитч</button>
+          </div>
+        </div>
+
+        <!-- KEYBINDS -->
+        <div class="admin-card">
+          <h3>⌨️ Горячие Клавиши</h3>
+          <div class="keybind-row">
+            <span class="keybind-label">🎤 Мут / Размут</span>
+            <button class="keybind-btn" id="bind-mute-btn" onclick="startListening('mute')"><span id="bind-mute-label">Не задан</span></button>
+            <button class="keybind-clear" onclick="clearBind('mute')">✕</button>
+          </div>
+          <div class="keybind-row">
+            <span class="keybind-label">📞 Позвонить / Сбросить</span>
+            <button class="keybind-btn" id="bind-call-btn" onclick="startListening('call')"><span id="bind-call-label">Не задан</span></button>
+            <button class="keybind-clear" onclick="clearBind('call')">✕</button>
+          </div>
+          <div class="keybind-row">
+            <span class="keybind-label">⬇ Свернуть звонок</span>
+            <button class="keybind-btn" id="bind-minimize-btn" onclick="startListening('minimize')"><span id="bind-minimize-label">Не задан</span></button>
+            <button class="keybind-clear" onclick="clearBind('minimize')">✕</button>
+          </div>
+          <p class="keybind-hint">⟶ Нажмите кнопку, затем нажмите нужную клавишу</p>
+        </div>
+
+        <!-- SESSION CONTROLS -->
+        <div class="admin-card">
+          <h3>🛡️ Управление</h3>
+          <div class="toggle-row">
+            <span class="toggle-label">Заглушить Орбиту</span>
+            <button class="toggle" id="toggle-mute-other" onclick="toggleMuteOther(this)"></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Шум-подавление</span>
+            <button class="toggle on" id="toggle-noise" onclick="toggleNoise(this)"></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">Запись звонка</span>
+            <button class="toggle" id="toggle-rec" onclick="toggleRec(this)"></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">🐦 Птицы на фоне</span>
+            <button class="toggle" id="toggle-birds" onclick="toggleBirds(this)"></button>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-danger btn-sm" onclick="endCallAdmin()">🔴 Завершить звонок</button>
+          </div>
+        </div>
+
+        <!-- USERS MANAGEMENT -->
+        <div class="admin-card" style="grid-column:1/-1">
+          <h3>👥 Пользователи сервиса</h3>
+          <table class="users-table" id="users-table">
+            <thead>
+              <tr>
+                <th>Аккаунт</th><th>Имя</th><th>Звёзды</th><th>Звонков</th><th>Время общения</th><th>Email</th><th>Статус</th><th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- RECORDS CARD -->
+        <div class="admin-card">
+          <h3>🏆 Рекорды по общению</h3>
+          <div class="record-card" id="records-card">
+            <div class="record-title">📊 ВСЕ РЕКОРДЫ</div>
+            <div id="records-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== PASSWORD MODAL ====== -->
+<div class="modal-overlay" id="modal-password">
+  <div class="modal-box">
+    <h2 id="modal-title">🔐 ВОЙТИ</h2>
+    <p id="modal-account-name" style="text-align:center;color:var(--text-secondary);margin-bottom:20px;font-size:14px;letter-spacing:2px"></p>
+    <input class="input-field" type="password" id="password-input" placeholder="Введите пароль..." onkeyup="if(event.key==='Enter')tryLogin()">
+    <div class="error-text" id="error-text" style="display:none">❌ Неверный пароль</div>
+    <button class="btn btn-primary" onclick="tryLogin()">→ Войти</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-password')">Отмена</button>
+    <div style="margin-top:16px;text-align:center">
+      <span style="color:var(--text-muted);font-size:12px;cursor:pointer" onclick="showSetPassword()">⚙ Установить пароль</span>
+      &nbsp;·&nbsp;
+      <span class="forgot-link" onclick="showForgotPassword()">🔑 Забыл пароль?</span>
+    </div>
+  </div>
+</div>
+
+<!-- ====== SET PASSWORD MODAL ====== -->
+<div class="modal-overlay" id="modal-set-password">
+  <div class="modal-box">
+    <h2>🔑 УСТАНОВИТЬ ПАРОЛЬ</h2>
+    <input class="input-field" type="password" id="new-pass-1" placeholder="Новый пароль...">
+    <input class="input-field" type="password" id="new-pass-2" placeholder="Повторите пароль...">
+    <div class="error-text" id="set-pass-error" style="display:none">❌ Пароли не совпадают!</div>
+    <button class="btn btn-primary" onclick="setNewPassword()">✅ Установить</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-set-password')">Отмена</button>
+  </div>
+</div>
+
+<!-- ====== FORGOT PASSWORD: EMAIL STEP ====== -->
+<div class="modal-overlay" id="modal-forgot-email">
+  <div class="modal-box">
+    <h2>📧 ВОССТАНОВЛЕНИЕ</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:20px;letter-spacing:1px">Введите email привязанный к аккаунту. На него придёт код подтверждения.</p>
+    <input class="input-field" type="email" id="forgot-email-input" placeholder="your@email.com">
+    <div class="error-text" id="forgot-email-error" style="display:none">❌ Email не найден для этого аккаунта</div>
+    <button class="btn btn-primary" onclick="sendRecoveryCode()">📨 Отправить код</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-forgot-email');openModal('modal-password')">Назад</button>
+  </div>
+</div>
+
+<!-- ====== FORGOT PASSWORD: CODE STEP ====== -->
+<div class="modal-overlay" id="modal-forgot-code">
+  <div class="modal-box">
+    <h2>🔒 КОД ПОДТВЕРЖДЕНИЯ</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:4px;letter-spacing:1px">Код отправлен на: <span id="code-sent-to" style="color:var(--cyan)"></span></p>
+    <p style="text-align:center;color:var(--text-muted);font-size:11px;margin-bottom:20px">(В демо-режиме код отображается ниже 👇)</p>
+    <div id="demo-code-display" style="text-align:center;background:rgba(108,63,197,.15);border:1px solid var(--border-bright);border-radius:12px;padding:12px;margin-bottom:16px;font-family:'Orbitron',monospace;font-size:26px;letter-spacing:8px;color:var(--gold)"></div>
+    <input class="input-field code-input" id="recovery-code-input" placeholder="______" maxlength="6">
+    <div class="error-text" id="code-error" style="display:none">❌ Неверный код!</div>
+    <button class="btn btn-primary" onclick="verifyRecoveryCode()">✅ Подтвердить</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-forgot-code');openModal('modal-forgot-email')">Назад</button>
+  </div>
+</div>
+
+<!-- ====== FORGOT PASSWORD: NEW PASSWORD STEP ====== -->
+<div class="modal-overlay" id="modal-forgot-newpass">
+  <div class="modal-box">
+    <h2>🆕 НОВЫЙ ПАРОЛЬ</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:20px;letter-spacing:1px">Код подтверждён! Установите новый пароль.</p>
+    <input class="input-field" type="password" id="new-recovery-pass-1" placeholder="Новый пароль...">
+    <input class="input-field" type="password" id="new-recovery-pass-2" placeholder="Повторите пароль...">
+    <div class="error-text" id="recovery-pass-error" style="display:none">❌ Пароли не совпадают!</div>
+    <button class="btn btn-primary" onclick="setRecoveredPassword()">✅ Сохранить пароль</button>
+  </div>
+</div>
+
+<!-- ====== WALLPAPER MODAL ====== -->
+<div class="modal-overlay" id="modal-wallpaper">
+  <div class="modal-box" style="max-width:520px">
+    <h2>🖼️ ОБОИ ИНТЕРФЕЙСА</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:4px;letter-spacing:1px">Выберите фон для всего приложения</p>
+    <div class="wallpaper-grid" id="wallpaper-grid"></div>
+    <label class="wp-custom-label" for="wallpaper-file-input">📁 Загрузить своё изображение</label>
+    <input type="file" id="wallpaper-file-input" accept="image/*" style="display:none" onchange="handleWallpaperUpload(event)">
+    <button class="btn btn-outline" style="margin-top:14px" onclick="closeModal('modal-wallpaper')">Закрыть</button>
+  </div>
+</div>
+
+<!-- ====== CALL CALENDAR MODAL ====== -->
+<div class="modal-overlay" id="modal-calendar">
+  <div class="modal-box" style="max-width:480px">
+    <h2>📅 КАЛЕНДАРЬ ЗВОНКОВ</h2>
+    <div class="cal-month-nav">
+      <button onclick="calNavMonth(-1)">◀</button>
+      <div class="cal-month-title" id="cal-month-title">МАЙ 2026</div>
+      <button onclick="calNavMonth(1)">▶</button>
+    </div>
+    <div class="cal-header">
+      <div class="cal-day-name">ПН</div><div class="cal-day-name">ВТ</div><div class="cal-day-name">СР</div>
+      <div class="cal-day-name">ЧТ</div><div class="cal-day-name">ПТ</div><div class="cal-day-name">СБ</div><div class="cal-day-name">ВС</div>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+    <div class="cal-legend">
+      <span><span class="cal-legend-dot" style="background:rgba(108,63,197,.5)"></span> Короткий звонок</span>
+      <span><span class="cal-legend-dot" style="background:rgba(247,37,133,.5)"></span> Долгий звонок (>5 мин)</span>
+      <span><span class="cal-legend-dot" style="background:rgba(6,214,255,.3);border:1px solid var(--cyan)"></span> Сегодня</span>
+    </div>
+    <button class="btn btn-outline" style="margin-top:16px" onclick="closeModal('modal-calendar')">Закрыть</button>
+  </div>
+</div>
+
+<!-- ====== VIEW PROFILE MODAL ====== -->
+<div class="modal-overlay" id="modal-view-profile">
+  <div class="view-profile-box">
+    <div class="vp-header">
+      <div class="vp-avatar" id="vp-avatar">🪐</div>
+      <div class="vp-name" id="vp-name">ОРБИТА</div>
+      <div class="vp-desc" id="vp-desc">Нет описания</div>
+      <div class="vp-stars" id="vp-stars">⭐ 1000 звёзд</div>
+      <div class="vp-music-player" id="vp-music-player" onclick="toggleOtherMusic()" style="display:none">
+        <button class="vp-play-btn" id="vp-play-btn">▶</button>
+        <div class="vp-music-info">
+          <div class="vp-music-title" id="vp-music-title">Трек</div>
+          <div class="vp-music-sub">Нажми для прослушивания</div>
+        </div>
+        <span>🎵</span>
+      </div>
+    </div>
+    <div class="vp-body">
+      <div class="gifts-section">
+        <div class="gifts-title">🎁 Подарки</div>
+        <div id="vp-gifts-list"></div>
+      </div>
+      <button class="btn btn-gold" style="margin-top:16px;margin-bottom:10px" onclick="openGiftModal()">🎁 Подарить подарок</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-view-profile')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== GIFT MODAL ====== -->
+<div class="modal-overlay" id="modal-gift">
+  <div class="modal-box" style="max-width:440px">
+    <h2>🎁 ПОДАРИТЬ ПОДАРОК</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:16px;letter-spacing:1px">Выберите подарок для <span id="gift-target-name">собеседника</span></p>
+    <div class="gift-shop-grid" id="gift-shop-grid"></div>
+    <input class="gift-sig-input" id="gift-signature" placeholder="✍️ Ваша подпись (необязательно)...">
+    <button class="btn btn-gold" style="margin-top:14px" onclick="sendGift()">💎 Отправить подарок</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-gift')">Отмена</button>
+  </div>
+</div>
+
+<!-- ====== STATUS MODAL ====== -->
+<div class="modal-overlay" id="modal-status">
+  <div class="modal-box">
+    <h2>📢 СООБЩИТЬ</h2>
+    <p style="text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:8px">Выберите ваш статус. Собеседник увидит его в звонке.</p>
+    <div class="status-buttons-grid" id="status-buttons-grid"></div>
+    <button class="btn btn-outline" style="margin-top:16px" onclick="clearStatus()">✕ Убрать статус</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('modal-status')">Закрыть</button>
+  </div>
+</div>
+
+<!-- ====== ACTIVE CALL OVERLAY ====== -->
+<div class="active-call-overlay" id="active-call-overlay">
+  <div class="active-call-box">
+    <button class="call-minimize-btn" onclick="minimizeCall()">✕</button>
+    <div class="call-status-text">🔴 Звонок активен</div>
+    <div style="font-family:'Orbitron',monospace;font-size:22px;letter-spacing:3px;color:var(--purple-glow);margin:8px 0" id="call-with-name">ОРБИТА</div>
+    <div class="call-timer" id="call-timer">00:00</div>
+    <div class="muted-indicator" id="muted-indicator">🔇 МИКРОФОН ВЫКЛЮЧЕН</div>
+    <div id="other-muted-indicator" style="margin-top:8px;display:none;color:var(--text-muted);font-size:12px;letter-spacing:1px">🔇 Собеседник заглушён</div>
+
+    <!-- OTHER STATUS BANNER -->
+    <div class="call-status-banner" id="other-status-banner">🍽️ Собеседник отошёл</div>
+
+    <div class="call-controls">
+      <button class="ctrl-btn ctrl-btn-mute" id="mute-btn" onclick="toggleMute()" title="Мут/Размут">🎤</button>
+      <button class="ctrl-btn ctrl-btn-notify" onclick="openModal('modal-status')" title="Сообщить">📢</button>
+      <button class="ctrl-btn ctrl-btn-gift" onclick="openGiftModal()" title="Подарить">🎁</button>
+      <button class="ctrl-btn ctrl-btn-hear" id="hear-btn" onclick="toggleHear()" title="Слышать себя" style="display:none">🔈</button>
+      <button class="ctrl-btn ctrl-btn-end" onclick="endCall()" title="Завершить">📵</button>
+    </div>
+    <div class="vol-in-call">
+      <label>🔊 Громкость собеседника:</label>
+      <input type="range" min="0" max="100" value="100" id="partner-vol-slider" oninput="setPartnerVolume(this.value)">
+      <span id="partner-vol-val">100%</span>
+    </div>
+
+    <!-- MY STATUS DISPLAY -->
+    <div id="my-status-banner" class="call-status-banner" style="background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.5);color:var(--purple-glow)"></div>
+  </div>
+</div>
+
+<!-- ====== MINI CALL BAR ====== -->
+<div class="mini-call-bar" id="mini-call-bar">
+  <div class="mini-call-bar-dot"></div>
+  <div class="mini-call-bar-info">
+    <div class="mini-call-bar-name" id="mini-call-name">ОРБИТА</div>
+    <div class="mini-call-bar-timer" id="mini-call-timer">00:00</div>
+  </div>
+  <button class="mini-btn mini-btn-mute" id="mini-mute-btn" onclick="toggleMute()">🎤</button>
+  <button class="mini-btn mini-btn-expand" onclick="expandCall()">⬆</button>
+  <button class="mini-btn mini-btn-end" onclick="endCall()">📵</button>
+</div>
+
+<!-- ====== INCOMING CALL ====== -->
+<div class="incoming-call" id="incoming-call">
+  <div class="incoming-title">📞 Входящий звонок</div>
+  <div class="incoming-name" id="incoming-name"><span class="incoming-ring">📞</span> СОЮЗ</div>
+  <div class="incoming-actions">
+    <button class="btn-accept" onclick="acceptCall()">✅</button>
+    <button class="btn-reject" onclick="rejectCall()">❌</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+<input type="file" id="music-file-input" accept="audio/mp3,audio/mpeg" style="display:none" onchange="handleMusicUpload(event)">
+<input type="file" id="custom-gift-img" accept="image/png" style="display:none" onchange="handleCustomGiftImg(event)">
+
+<!-- ====== PAINT EDITOR WINDOW ====== -->
+<div class="paint-window" id="paint-window">
+  <div class="paint-titlebar">
+    <span style="font-size:22px">🎨</span>
+    <span class="paint-titlebar-title">РЕДАКТОР ШАПКИ ПРОФИЛЯ</span>
+    <button class="paint-upload-pc-btn" onclick="document.getElementById('banner-upload-input').click()">📁 Загрузить с ПК</button>
+    <button class="paint-upload-pc-btn" onclick="clearBannerCanvas()">🗑️ Очистить</button>
+    <button class="paint-upload-pc-btn" onclick="undoCanvas()">↩ Отменить</button>
+    <button class="paint-save-btn" onclick="saveBanner()">💾 Сохранить шапку</button>
+    <button class="paint-close-btn" onclick="closePaintWindow()">✕</button>
+  </div>
+  <div class="paint-body">
+    <!-- TOOLBAR -->
+    <div class="paint-toolbar">
+
+      <!-- COLORS -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">🎨 Цвет</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="paint-current-colors">
+            <div class="paint-fg-color" id="paint-fg-color" title="Основной цвет"></div>
+            <div class="paint-bg-color" id="paint-bg-color" title="Фоновый цвет" onclick="swapColors()"></div>
+          </div>
+          <button class="paint-swap-btn" onclick="swapColors()" title="Поменять местами">⇄</button>
+          <input type="color" id="paint-color-picker" style="opacity:0;width:0;height:0;position:absolute" oninput="setPrimaryColor(this.value)">
+        </div>
+        <div class="paint-palette" id="paint-palette"></div>
+      </div>
+
+      <!-- TOOLS -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">🖌️ Инструменты</div>
+        <div class="paint-tools-grid">
+          <button class="paint-tool-btn active" id="tool-brush" onclick="setTool('brush')" title="Кисть">🖌️</button>
+          <button class="paint-tool-btn" id="tool-pencil" onclick="setTool('pencil')" title="Карандаш">✏️</button>
+          <button class="paint-tool-btn" id="tool-eraser" onclick="setTool('eraser')" title="Ластик">🧽</button>
+          <button class="paint-tool-btn" id="tool-fill" onclick="setTool('fill')" title="Заливка">🪣</button>
+          <button class="paint-tool-btn" id="tool-spray" onclick="setTool('spray')" title="Аэрозоль">💨</button>
+          <button class="paint-tool-btn" id="tool-line" onclick="setTool('line')" title="Линия">╱</button>
+          <button class="paint-tool-btn" id="tool-rect" onclick="setTool('rect')" title="Прямоугольник">▭</button>
+          <button class="paint-tool-btn" id="tool-circle" onclick="setTool('circle')" title="Круг">○</button>
+          <button class="paint-tool-btn" id="tool-star" onclick="setTool('star')" title="Звезда">⭐</button>
+          <button class="paint-tool-btn" id="tool-text" onclick="setTool('text')" title="Текст">T</button>
+          <button class="paint-tool-btn" id="tool-eyedropper" onclick="setTool('eyedropper')" title="Пипетка">🔍</button>
+          <button class="paint-tool-btn" id="tool-gradient" onclick="setTool('gradient')" title="Градиент">🌈</button>
+        </div>
+      </div>
+
+      <!-- SIZE -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">📏 Размер кисти</div>
+        <input type="range" class="paint-size-slider" id="paint-size" min="1" max="80" value="12" oninput="updateBrushSize(this.value)">
+        <div class="paint-size-preview">
+          <div class="paint-size-dot" id="paint-size-dot" style="width:12px;height:12px;background:white"></div>
+        </div>
+      </div>
+
+      <!-- OPACITY -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">💧 Непрозрачность</div>
+        <div class="paint-opacity-row">
+          <input type="range" class="paint-size-slider" id="paint-opacity" min="1" max="100" value="100" oninput="updateOpacity(this.value)">
+          <span class="paint-opacity-val" id="paint-opacity-val">100%</span>
+        </div>
+      </div>
+
+      <!-- FILL TYPE (for shapes) -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">✏️ Стиль фигур</div>
+        <div style="display:flex;gap:6px">
+          <button class="paint-tool-btn active" id="shape-stroke" onclick="setShapeMode('stroke')" title="Контур" style="flex:1;aspect-ratio:auto;padding:6px">Контур</button>
+          <button class="paint-tool-btn" id="shape-fill" onclick="setShapeMode('fill')" title="Заливка" style="flex:1;aspect-ratio:auto;padding:6px">Залить</button>
+          <button class="paint-tool-btn" id="shape-both" onclick="setShapeMode('both')" title="Оба" style="flex:1;aspect-ratio:auto;padding:6px">Оба</button>
+        </div>
+      </div>
+
+      <!-- BACKGROUND THEMES -->
+      <div class="paint-tool-section">
+        <div class="paint-tool-label">✨ Быстрые темы</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="paint-tool-btn" onclick="applyBannerTheme('cosmos')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">🌌 Космос</button>
+          <button class="paint-tool-btn" onclick="applyBannerTheme('aurora')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">🌅 Аврора</button>
+          <button class="paint-tool-btn" onclick="applyBannerTheme('neon')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">💜 Неон</button>
+          <button class="paint-tool-btn" onclick="applyBannerTheme('fire')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">🔥 Огонь</button>
+          <button class="paint-tool-btn" onclick="applyBannerTheme('ocean')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">🌊 Океан</button>
+          <button class="paint-tool-btn" onclick="applyBannerTheme('galaxy')" style="aspect-ratio:auto;padding:8px;font-size:11px;letter-spacing:1px">🪐 Галактика</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CANVAS AREA -->
+    <div class="paint-canvas-wrap" id="paint-canvas-wrap">
+      <canvas id="paint-canvas" width="1200" height="400"></canvas>
+    </div>
+  </div>
+
+  <div class="paint-bottom-bar">
+    <span id="paint-coords">X: 0  Y: 0</span>
+    <span>|</span>
+    <span>1200 × 400 px</span>
+    <span>|</span>
+    <span id="paint-tool-name">🖌️ Кисть</span>
+    <span>|</span>
+    <span>Размер: <span id="paint-size-label">12</span>px</span>
+  </div>
+</div>
+
+<!-- Banner file upload input -->
+<input type="file" id="banner-upload-input" accept="image/*" style="display:none" onchange="handleBannerUpload(event)">
+<!-- Text input overlay for text tool -->
+<input type="text" id="paint-text-input" placeholder="Введите текст..." style="display:none;position:fixed;z-index:3000;background:#13102a;border:2px solid var(--purple-bright);color:white;font-family:Orbitron,monospace;font-size:18px;padding:6px 12px;border-radius:8px;outline:none;letter-spacing:2px">
+
+<script>
+// ============================
+// STATE & DATA
+// ============================
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('dva_mira3_'+k)); } catch(e) { return null; } },
+  set(k, v) { localStorage.setItem('dva_mira3_'+k, JSON.stringify(v)); }
+};
+
+let accounts = DB.get('accounts') || {
+  soyuz: { name:'СОЮЗ', password:null, emoji:'🛸', avatarImg:null, desc:'Нет описания', music:'', stars:1000, gifts:[] },
+  orbita: { name:'ОРБИТА', password:null, emoji:'🪐', avatarImg:null, desc:'Нет описания', music:'', stars:1000, gifts:[] }
+};
+
+// Ensure stars & gifts exist for older saves
+['soyuz','orbita'].forEach(u => {
+  if (!accounts[u].stars) accounts[u].stars = 1000;
+  if (!accounts[u].gifts) accounts[u].gifts = [];
+});
+
+let currentUser = null, otherUser = null, pendingAccount = null;
+let callActive = false, callTimer = null, callSeconds = 0;
+let isMuted = false, selfHear = false, voiceFxEnabled = false, currentVoice = 'normal';
+let totalCallTime = 0, callCount = 0, recActive = false;
+
+// Audio nodes
+let localStream = null, audioContext = null, gainNode = null;
+let selfHearGain = null, pitchNode = null, delayNode = null;
+let processedStream = null, distortionNode = null;
+
+// Birds
+let birdAudioCtx = null, birdNodes = [], birdsEnabled = false;
+
+// Music
+let musicAudio = null, musicPlaying = false;
+let otherMusicBlob = null; // for view profile
+
+// Status
+let myStatus = null, selectedGift = null, pendingAdminGift = null;
+
+// Custom gifts store
+let customGifts = DB.get('customGifts') || [];
+
+// Keybinds
+let keybinds = DB.get('keybinds') || { mute:null, call:null, minimize:null };
+let listeningFor = null;
+
+function saveAccounts() { DB.set('accounts', accounts); }
+
+// ============================
+// WELCOME
+// ============================
+function updateWelcomeAvatars() {
+  ['soyuz','orbita'].forEach(u => {
+    const a = accounts[u];
+    const el = document.getElementById('welcome-'+u+'-avatar');
+    if (a.avatarImg) el.innerHTML = `<img src="${a.avatarImg}" style="width:80px;height:80px;object-fit:cover;border-radius:50%">`;
+    else el.textContent = a.emoji;
+    document.getElementById('welcome-'+u+'-name').textContent = a.name;
+    document.getElementById('welcome-'+u+'-stars').textContent = '⭐ ' + a.stars + ' звёзд';
+  });
+}
+
+function selectAccount(acc) {
+  pendingAccount = acc;
+  const a = accounts[acc];
+  document.getElementById('modal-title').textContent = acc==='soyuz'?'🛸 СОЮЗ':'🪐 ОРБИТА';
+  document.getElementById('modal-account-name').textContent = a.name;
+  document.getElementById('password-input').value='';
+  document.getElementById('error-text').style.display='none';
+  openModal('modal-password');
+}
+
+function tryLogin() {
+  const pass = document.getElementById('password-input').value;
+  const a = accounts[pendingAccount];
+  if (checkBan(pendingAccount)) {
+    document.getElementById('error-text').textContent='🚫 Аккаунт заблокирован!';
+    document.getElementById('error-text').style.display='block';
+    return;
+  }
+  if (!a.password || a.password===pass) {
+    closeModal('modal-password');
+    enterApp(pendingAccount);
+  } else {
+    document.getElementById('error-text').textContent='❌ Неверный пароль';
+    document.getElementById('error-text').style.display='block';
+    document.getElementById('password-input').value='';
+  }
+}
+
+function showSetPassword() {
+  document.getElementById('new-pass-1').value='';
+  document.getElementById('new-pass-2').value='';
+  document.getElementById('set-pass-error').style.display='none';
+  openModal('modal-set-password');
+}
+
+function setNewPassword() {
+  const p1=document.getElementById('new-pass-1').value;
+  const p2=document.getElementById('new-pass-2').value;
+  if (!p1||p1!==p2){document.getElementById('set-pass-error').style.display='block';return;}
+  accounts[pendingAccount].password=p1;
+  saveAccounts();
+  closeModal('modal-set-password');
+  showToast('✅ Пароль установлен!');
+}
+
+function enterApp(acc) {
+  currentUser=acc;
+  otherUser=acc==='soyuz'?'orbita':'soyuz';
+  updateAppUI();
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  showPanel('call');
+}
+
+function logout(e) {
+  if (e) e.stopPropagation();
+  if (callActive) endCall();
+  stopBirds();
+  currentUser=null;
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-welcome').classList.add('active');
+  updateWelcomeAvatars();
+}
+
+// ============================
+// UI UPDATE
+// ============================
+function updateAppUI() {
+  const me=accounts[currentUser], other=accounts[otherUser];
+  document.getElementById('sidebar-my-name').textContent=me.name;
+  const sideAvatar=document.getElementById('sidebar-my-avatar');
+  sideAvatar.innerHTML=me.avatarImg?`<img src="${me.avatarImg}"><div class="online-dot"></div>`:`${me.emoji}<div class="online-dot"></div>`;
+  document.getElementById('sidebar-my-stars').textContent='⭐ '+me.stars;
+  document.getElementById('other-avatar-sidebar').textContent=other.emoji;
+  document.getElementById('other-name-sidebar').textContent=other.name;
+  document.getElementById('nav-admin').style.display=currentUser==='soyuz'?'flex':'none';
+  document.getElementById('hear-btn').style.display=currentUser==='soyuz'?'flex':'none';
+  updateCallPanel();
+  updateProfilePanel();
+  updateAdminStats();
+  updateStatusButtons();
+  rebuildGiftShop();
+}
+
+function updateCallPanel() {
+  const other=accounts[otherUser];
+  const targetAvatar=document.getElementById('call-target-avatar');
+  targetAvatar.innerHTML=other.avatarImg?`<img src="${other.avatarImg}" style="width:140px;height:140px;object-fit:cover;border-radius:50%">`:`${other.emoji}`;
+  document.getElementById('call-target-name').textContent=other.name;
+  const panel=document.getElementById('panel-call');
+  if (otherUser==='orbita'){panel.classList.add('orbita-theme');panel.classList.remove('soyuz-theme');}
+  else{panel.classList.add('soyuz-theme');panel.classList.remove('orbita-theme');}
+}
+
+function updateProfilePanel() {
+  const me=accounts[currentUser];
+  document.getElementById('edit-nick').value=me.name;
+  document.getElementById('edit-email').value=me.email||'';
+  document.getElementById('edit-desc').value=me.desc||'';
+  document.getElementById('profile-nick-display').textContent=me.name;
+  document.getElementById('profile-desc-display').textContent=me.desc||'Нет описания';
+  document.getElementById('profile-stars-count').textContent=me.stars;
+  document.getElementById('sidebar-my-stars').textContent='⭐ '+me.stars;
+  const pd=document.getElementById('profile-avatar-display');
+  if (me.avatarImg) pd.innerHTML=`<img src="${me.avatarImg}" style="width:120px;height:120px;object-fit:cover;border-radius:50%">`;
+  else pd.textContent=me.emoji;
+  const header=document.getElementById('profile-header');
+  // Banner styling handled by loadSavedBanner
+  // Music
+  if (musicAudio && me.music) {
+    document.getElementById('profile-music-title').textContent=me.music;
+  } else if (!musicAudio) {
+    document.getElementById('profile-music-title').textContent='Нет музыки';
+    document.getElementById('profile-music-artist').textContent='загрузите MP3 ниже ↓';
+  }
+  // Gifts display
+  renderMyGifts();
+  // Load banner
+  setTimeout(loadSavedBanner, 50);
+}
+
+function updateAdminStats() {
+  if (currentUser!=='soyuz') return;
+  document.getElementById('admin-my-stars').textContent=accounts.soyuz.stars+' ⭐';
+  document.getElementById('admin-other-stars').textContent=accounts.orbita.stars+' ⭐';
+  renderUsersTable();
+  renderRecords();
+}
+
+// ============================
+// NAVIGATION
+// ============================
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    const txt=b.textContent.toLowerCase();
+    if(name==='call'&&txt.includes('звонок'))b.classList.add('active');
+    if(name==='profile'&&txt.includes('профиль'))b.classList.add('active');
+    if(name==='admin'&&txt.includes('админ'))b.classList.add('active');
+  });
+  if (name==='profile') updateProfilePanel();
+}
+
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+// ============================
+// PROFILE SAVE
+// ============================
+function saveProfile() {
+  const me=accounts[currentUser];
+  me.name=document.getElementById('edit-nick').value||me.name;
+  me.desc=document.getElementById('edit-desc').value;
+  me.email=document.getElementById('edit-email').value||'';
+  const newPass=document.getElementById('edit-pass').value;
+  if (newPass) me.password=newPass;
+  saveAccounts();
+  updateAppUI();
+  showToast('✅ Профиль сохранён!');
+}
+
+function changeAvatar() { document.getElementById('avatar-file-input').click(); }
+
+function handleAvatarUpload(e) {
+  const file=e.target.files[0];
+  if (!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    accounts[currentUser].avatarImg=ev.target.result;
+    saveAccounts();
+    updateAppUI();
+    showToast('🖼️ Аватарка обновлена!');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ============================
+// MUSIC PLAYER
+// ============================
+function handleMusicUpload(e) {
+  const file=e.target.files[0];
+  if (!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    // Store as dataURL
+    accounts[currentUser].musicData=ev.target.result;
+    accounts[currentUser].music=file.name.replace('.mp3','').replace('.mpeg','');
+    saveAccounts();
+    if (musicAudio) { musicAudio.pause(); musicAudio=null; musicPlaying=false; }
+    musicAudio=new Audio(ev.target.result);
+    musicAudio.loop=true;
+    musicAudio.addEventListener('timeupdate',updateMusicProgress);
+    document.getElementById('profile-music-title').textContent=accounts[currentUser].music;
+    document.getElementById('profile-music-artist').textContent='🎵 MP3 загружен';
+    document.getElementById('music-play-btn').textContent='▶';
+    showToast('🎵 Музыка загружена!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleMusic() {
+  if (!musicAudio) {
+    // Try from saved data
+    const me=accounts[currentUser];
+    if (me.musicData) {
+      musicAudio=new Audio(me.musicData);
+      musicAudio.loop=true;
+      musicAudio.addEventListener('timeupdate',updateMusicProgress);
+      document.getElementById('profile-music-title').textContent=me.music||'Трек';
+    } else { showToast('🎵 Сначала загрузите MP3!'); return; }
+  }
+  if (musicPlaying) {
+    musicAudio.pause();
+    musicPlaying=false;
+    document.getElementById('music-play-btn').textContent='▶';
+    document.querySelectorAll('.music-bar-el').forEach(b=>b.classList.remove('playing'));
+  } else {
+    musicAudio.play();
+    musicPlaying=true;
+    document.getElementById('music-play-btn').textContent='⏸';
+    document.querySelectorAll('.music-bar-el').forEach(b=>b.classList.add('playing'));
+  }
+}
+
+function updateMusicProgress() {
+  if (!musicAudio||!musicAudio.duration) return;
+  const pct=(musicAudio.currentTime/musicAudio.duration)*100;
+  document.getElementById('music-progress-fill').style.width=pct+'%';
+}
+
+function seekMusic(e) {
+  if (!musicAudio) return;
+  const bar=e.currentTarget;
+  const rect=bar.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  musicAudio.currentTime=pct*musicAudio.duration;
+}
+
+// View Profile music
+function toggleOtherMusic() {
+  const other=accounts[otherUser];
+  if (!other.musicData) { showToast('У собеседника нет музыки'); return; }
+  if (!window._vpAudio) {
+    window._vpAudio=new Audio(other.musicData);
+    window._vpAudio.loop=true;
+  }
+  if (window._vpAudio.paused) {
+    window._vpAudio.play();
+    document.getElementById('vp-play-btn').textContent='⏸';
+  } else {
+    window._vpAudio.pause();
+    document.getElementById('vp-play-btn').textContent='▶';
+  }
+}
+
+// ============================
+// STARS
+// ============================
+function addStars(who, amount) {
+  if (!amount||isNaN(amount)||amount<1) { showToast('❌ Введите сумму!'); return; }
+  accounts[who].stars+=amount;
+  saveAccounts();
+  updateAdminStats();
+  updateProfilePanel();
+  showToast('⭐ +'+amount+' звёзд добавлено '+(who==='soyuz'?'Союзу':'Орбите')+'!');
+}
+
+// ============================
+// GIFTS SYSTEM
+// ============================
+const baseGifts = [
+  { id:'diamond', icon:'💎', name:'Алмаз', price:100 },
+  { id:'mic', icon:'🎤', name:'Микрофон', price:10 },
+  { id:'crown', icon:'👑', name:'Корона', price:50 },
+  { id:'rocket', icon:'🚀', name:'Ракета', price:25 },
+  { id:'heart', icon:'💜', name:'Сердце', price:5 },
+  { id:'star', icon:'🌟', name:'Суперзвезда', price:75 },
+];
+
+function getAllGifts() {
+  return [...baseGifts, ...(DB.get('customGifts')||[])];
+}
+
+function rebuildGiftShop() {
+  const grid=document.getElementById('gift-shop-grid');
+  if (!grid) return;
+  const allGifts=getAllGifts();
+  grid.innerHTML=allGifts.map(g=>`
+    <div class="gift-shop-item" id="gsi-${g.id}" onclick="selectGiftItem('${g.id}')">
+      <div class="gift-shop-icon">${g.img?`<img src="${g.img}" style="width:38px;height:38px;object-fit:cover;border-radius:8px">`:`${g.icon}`}</div>
+      <div class="gift-shop-info">
+        <div class="gift-shop-name">${g.name}</div>
+        <div class="gift-shop-price">⭐ ${g.price} звёзд</div>
+      </div>
+    </div>
+  `).join('');
+  selectedGift=null;
+}
+
+function selectGiftItem(id) {
+  selectedGift=id;
+  document.querySelectorAll('.gift-shop-item').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('gsi-'+id);
+  if (el) el.classList.add('selected');
+}
+
+function openGiftModal() {
+  rebuildGiftShop();
+  document.getElementById('gift-target-name').textContent=accounts[otherUser].name;
+  document.getElementById('gift-signature').value='';
+  closeModal('modal-view-profile');
+  openModal('modal-gift');
+}
+
+function sendGift() {
+  if (!selectedGift) { showToast('❌ Выберите подарок!'); return; }
+  const allGifts=getAllGifts();
+  const gift=allGifts.find(g=>g.id===selectedGift);
+  if (!gift) return;
+  const me=accounts[currentUser];
+  if (me.stars < gift.price) { showToast('❌ Недостаточно звёзд! Нужно: '+gift.price); return; }
+  me.stars-=gift.price;
+  const sig=document.getElementById('gift-signature').value||'';
+  const giftRecord={ id:gift.id, icon:gift.icon, img:gift.img||null, name:gift.name, from:me.name, sig:sig, ts:Date.now() };
+  if (!accounts[otherUser].gifts) accounts[otherUser].gifts=[];
+  accounts[otherUser].gifts.unshift(giftRecord);
+  saveAccounts();
+  closeModal('modal-gift');
+  updateAdminStats();
+  updateProfilePanel();
+  // Animate
+  animateGift(gift.icon);
+  showToast(`🎁 Подарок "${gift.name}" отправлен!`);
+}
+
+function adminSendGiftTo(who) {
+  if (!pendingAdminGift) { showToast('❌ Выберите подарок выше!'); return; }
+  const sig=document.getElementById('admin-gift-sig').value||'С любовью от Админа 👑';
+  const allGifts=getAllGifts();
+  const gift=allGifts.find(g=>g.id===pendingAdminGift)||{icon:'🎁',name:'Сюрприз',id:'surprise'};
+  const giftRecord={ id:gift.id, icon:gift.icon, name:gift.name, from:'ADMIN ⚡', sig:sig, ts:Date.now() };
+  if (!accounts[who].gifts) accounts[who].gifts=[];
+  accounts[who].gifts.unshift(giftRecord);
+  saveAccounts();
+  updateAdminStats();
+  animateGift(gift.icon);
+  showToast(`🎁 Подарок отправлен ${who==='soyuz'?'Союзу':'Орбите'}!`);
+}
+
+function adminSendGift(id) {
+  pendingAdminGift=id;
+  document.querySelectorAll('.admin-gift-opt').forEach(el=>el.style.borderColor='');
+  const allGifts=[...baseGifts,...(DB.get('customGifts')||[])];
+  const gift=allGifts.find(g=>g.id===id);
+  showToast('✅ Выбран: '+(gift?gift.name:id)+' — теперь нажми "→ Орбите" или "→ Союзу"');
+}
+
+function animateGift(icon) {
+  const el=document.createElement('div');
+  el.className='gift-fly';
+  el.textContent=icon;
+  el.style.left=Math.random()*60+20+'%';
+  el.style.top='60%';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1600);
+}
+
+function renderMyGifts() {
+  const me=accounts[currentUser];
+  const container=document.getElementById('my-gifts-display');
+  if (!container) return;
+  const gifts=me.gifts||[];
+  if (!gifts.length) { container.innerHTML='<span style="color:var(--text-muted);font-size:13px">Подарков пока нет 😔</span>'; return; }
+  container.innerHTML=gifts.slice(0,10).map(g=>`
+    <div class="gift-badge" title="${g.sig||''}">
+      ${g.img?`<img src="${g.img}" style="width:20px;height:20px;object-fit:cover;border-radius:4px">`:`${g.icon}`}
+      <div><div>${g.name}</div><div class="gift-from-name">от ${g.from}</div></div>
+    </div>
+  `).join('');
+}
+
+function createCustomGift() {
+  const name=document.getElementById('custom-gift-name').value.trim();
+  const price=parseInt(document.getElementById('custom-gift-price').value)||10;
+  const emoji=document.getElementById('custom-gift-emoji').value.trim()||'🎀';
+  const img=document.getElementById('custom-gift-preview').src||null;
+  if (!name) { showToast('❌ Введите название!'); return; }
+  const existing=DB.get('customGifts')||[];
+  const id='custom_'+Date.now();
+  existing.push({ id, icon:emoji, img: img&&img.startsWith('data:')?img:null, name, price });
+  DB.set('customGifts',existing);
+  rebuildGiftShop();
+  showToast('✨ Подарок "'+name+'" создан!');
+}
+
+function handleCustomGiftImg(e) {
+  const file=e.target.files[0];
+  if (!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const prev=document.getElementById('custom-gift-preview');
+    prev.src=ev.target.result;
+    prev.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ============================
+// VIEW PROFILE
+// ============================
+function viewUserProfile() {
+  const other=accounts[otherUser];
+  const vpa=document.getElementById('vp-avatar');
+  if (other.avatarImg) vpa.innerHTML=`<img src="${other.avatarImg}">`;
+  else vpa.textContent=other.emoji;
+  document.getElementById('vp-name').textContent=other.name;
+  document.getElementById('vp-desc').textContent=other.desc||'Нет описания';
+  document.getElementById('vp-stars').textContent='⭐ '+other.stars+' звёзд';
+  // Music
+  const vpMusicPlayer=document.getElementById('vp-music-player');
+  if (other.musicData) {
+    vpMusicPlayer.style.display='flex';
+    document.getElementById('vp-music-title').textContent=other.music||'Трек';
+    document.getElementById('vp-play-btn').textContent='▶';
+    window._vpAudio=null;
+  } else {
+    vpMusicPlayer.style.display='none';
+  }
+  // Gifts
+  const gifts=other.gifts||[];
+  const list=document.getElementById('vp-gifts-list');
+  if (!gifts.length) { list.innerHTML='<div style="color:var(--text-muted);font-size:13px">Нет подарков</div>'; }
+  else {
+    list.innerHTML=gifts.slice(0,5).map(g=>`
+      <div class="gift-item">
+        <div class="gift-icon">${g.img?`<img src="${g.img}" style="width:36px;height:36px;object-fit:cover;border-radius:8px">`:`${g.icon}`}</div>
+        <div class="gift-info">
+          <div class="gift-name">${g.name}</div>
+          <div class="gift-from">от ${g.from}</div>
+          ${g.sig?`<div class="gift-sig">"${g.sig}"</div>`:''}
+        </div>
+      </div>
+    `).join('');
+  }
+  openModal('modal-view-profile');
+}
+
+// ============================
+// STATUS SYSTEM
+// ============================
+const STATUS_OPTIONS = [
+  { id:'eating', icon:'🍽️', label:'Пошёл кушать' },
+  { id:'away5', icon:'⏱️', label:'Отошёл на 5 минут' },
+  { id:'away10', icon:'⏱️', label:'Отошёл на 10 минут' },
+  { id:'away15', icon:'⏱️', label:'Отошёл на 15 минут' },
+  { id:'away20', icon:'⏱️', label:'Отошёл на 20 минут' },
+  { id:'away25', icon:'⏱️', label:'Отошёл на 25 минут' },
+  { id:'away30', icon:'⏱️', label:'Я отошёл на 30 минут' },
+];
+
+function updateStatusButtons() {
+  const grid=document.getElementById('status-buttons-grid');
+  if (!grid) return;
+  grid.innerHTML=STATUS_OPTIONS.map(s=>`
+    <div class="status-option ${myStatus===s.id?'active-status':''}" onclick="setStatus('${s.id}')">
+      ${s.icon} ${s.label}
+    </div>
+  `).join('');
+}
+
+function setStatus(id) {
+  myStatus=id;
+  const s=STATUS_OPTIONS.find(x=>x.id===id);
+  // Show MY status banner in call
+  const myBanner=document.getElementById('my-status-banner');
+  myBanner.textContent=s.icon+' '+s.label;
+  myBanner.classList.add('active');
+  updateStatusButtons();
+  closeModal('modal-status');
+  showToast('📢 Статус: '+s.label);
+  // Simulate: show other's status banner (as if peer sees it)
+  // In real multi-user this would be via WebRTC data channel
+  // We show it on the "other" side locally for demo
+}
+
+function clearStatus() {
+  myStatus=null;
+  const myBanner=document.getElementById('my-status-banner');
+  myBanner.textContent='';
+  myBanner.classList.remove('active');
+  updateStatusButtons();
+  closeModal('modal-status');
+  showToast('✅ Статус убран');
+}
+
+// Simulate seeing other's status (for demo)
+function simulateOtherStatus() {
+  const banner=document.getElementById('other-status-banner');
+  banner.textContent='🍽️ '+accounts[otherUser].name+' отошёл покушать';
+  banner.classList.add('active');
+  setTimeout(()=>{ banner.classList.remove('active'); },8000);
+}
+
+// ============================
+// BIRDS (background nature sound)
+// ============================
+function toggleBirds(btn) {
+  btn.classList.toggle('on');
+  birdsEnabled=btn.classList.contains('on');
+  if (birdsEnabled) startBirds();
+  else stopBirds();
+  showToast(birdsEnabled?'🐦 Птицы включены (фон в звонке)':'🔇 Птицы выключены');
+}
+
+function startBirds() {
+  if (birdAudioCtx) { try{birdAudioCtx.close();}catch(e){} }
+  birdAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  scheduleBirdLoop();
+}
+
+function stopBirds() {
+  if (birdAudioCtx) { try{birdAudioCtx.close();}catch(e){} birdAudioCtx=null; }
+  birdsEnabled=false;
+}
+
+function scheduleBirdLoop() {
+  if (!birdAudioCtx||!birdsEnabled) return;
+  chirp(birdAudioCtx);
+  const delay=1200+Math.random()*2000;
+  setTimeout(scheduleBirdLoop, delay);
+}
+
+function chirp(ctx) {
+  if (!ctx||ctx.state==='closed') return;
+  const numChirps=2+Math.floor(Math.random()*4);
+  let t=ctx.currentTime;
+  for(let i=0;i<numChirps;i++){
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    const baseFreq=2000+Math.random()*2500;
+    osc.type='sine';
+    osc.frequency.setValueAtTime(baseFreq,t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq*1.4,t+0.06);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq,t+0.12);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(0.08,t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t+0.15);
+    t+=0.16+Math.random()*0.1;
+  }
+}
+
+// ============================
+// AUDIO / VOICE FX
+// ============================
+function initAudio(stream) {
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  const source=audioContext.createMediaStreamSource(stream);
+  gainNode=audioContext.createGain();
+  gainNode.gain.value=0.8;
+  selfHearGain=audioContext.createGain();
+  selfHearGain.gain.value=0;
+  source.connect(gainNode);
+  gainNode.connect(selfHearGain);
+  selfHearGain.connect(audioContext.destination);
+  // Store source for voice FX
+  window._audioSource=source;
+  if (voiceFxEnabled) applyVoiceEffect();
+}
+
+function applyVoiceEffect() {
+  if (!audioContext||!window._audioSource) return;
+  // Disconnect old
+  try { gainNode.disconnect(); } catch(e){}
+  gainNode=audioContext.createGain();
+  gainNode.gain.value=0.8;
+  const source=window._audioSource;
+  source.connect(gainNode);
+
+  let lastNode=gainNode;
+
+  if (currentVoice==='deep') {
+    // Pitch down via playback rate trick with buffer — use biquad lowpass
+    const bq=audioContext.createBiquadFilter();
+    bq.type='lowshelf';
+    bq.frequency.value=300;
+    bq.gain.value=18;
+    const bq2=audioContext.createBiquadFilter();
+    bq2.type='peaking';
+    bq2.frequency.value=100;
+    bq2.gain.value=15;
+    lastNode.connect(bq); bq.connect(bq2); lastNode=bq2;
+  } else if (currentVoice==='high') {
+    const bq=audioContext.createBiquadFilter();
+    bq.type='highshelf';
+    bq.frequency.value=3000;
+    bq.gain.value=20;
+    const bq2=audioContext.createBiquadFilter();
+    bq2.type='peaking';
+    bq2.frequency.value=5000;
+    bq2.gain.value=15;
+    lastNode.connect(bq); bq.connect(bq2); lastNode=bq2;
+  } else if (currentVoice==='robot') {
+    // Ring modulator effect
+    const ringOsc=audioContext.createOscillator();
+    ringOsc.frequency.value=50;
+    ringOsc.type='square';
+    const ringGain=audioContext.createGain();
+    ringGain.gain.value=0.7;
+    ringOsc.connect(ringGain);
+    const waveShaper=audioContext.createWaveShaper();
+    const curve=new Float32Array(256);
+    for(let i=0;i<256;i++){const x=(i*2/255)-1;curve[i]=Math.sign(x)*Math.pow(Math.abs(x),0.3);}
+    waveShaper.curve=curve;
+    waveShaper.oversample='4x';
+    const bq=audioContext.createBiquadFilter();
+    bq.type='bandpass';
+    bq.frequency.value=1500;
+    bq.Q.value=2;
+    lastNode.connect(waveShaper); waveShaper.connect(bq); lastNode=bq;
+    ringOsc.start();
+    window._ringOsc=ringOsc;
+  } else if (currentVoice==='echo') {
+    delayNode=audioContext.createDelay(0.5);
+    delayNode.delayTime.value=0.25;
+    const fbGain=audioContext.createGain();
+    fbGain.gain.value=0.4;
+    lastNode.connect(delayNode);
+    delayNode.connect(fbGain);
+    fbGain.connect(delayNode);
+    lastNode=delayNode;
+  } else if (currentVoice==='demon') {
+    // Deep + distortion
+    const waveShaper=audioContext.createWaveShaper();
+    const curve=new Float32Array(256);
+    for(let i=0;i<256;i++){const x=(i*2/255)-1;curve[i]=Math.tanh(x*5);}
+    waveShaper.curve=curve;
+    const bq=audioContext.createBiquadFilter();
+    bq.type='lowshelf';
+    bq.frequency.value=200;
+    bq.gain.value=25;
+    lastNode.connect(waveShaper); waveShaper.connect(bq); lastNode=bq;
+  }
+
+  selfHearGain=audioContext.createGain();
+  selfHearGain.gain.value=selfHear?1:0;
+  lastNode.connect(selfHearGain);
+  selfHearGain.connect(audioContext.destination);
+  document.getElementById('voice-live-badge').style.display='flex';
+  showToast('🎙️ Эффект голоса применён — слышишь себя!');
+  // Auto-enable self-hear when FX applied
+  if (!selfHear) {
+    selfHear=true;
+    selfHearGain.gain.value=1;
+    const toggle=document.getElementById('toggle-self-hear');
+    toggle.classList.add('on');
+  }
+}
+
+function toggleSelfHear(btn) {
+  btn.classList.toggle('on');
+  selfHear=btn.classList.contains('on');
+  if (selfHearGain) selfHearGain.gain.value=selfHear?1:0;
+  showToast(selfHear?'🔈 Слышу себя: ВКЛ':'🔇 Слышу себя: ВЫКЛ');
+}
+
+function toggleVoiceFx(btn) {
+  btn.classList.toggle('on');
+  voiceFxEnabled=btn.classList.contains('on');
+  const selector=document.getElementById('voice-selector');
+  selector.style.opacity=voiceFxEnabled?'1':'0.4';
+  selector.style.pointerEvents=voiceFxEnabled?'auto':'none';
+  if (voiceFxEnabled && audioContext) applyVoiceEffect();
+  if (!voiceFxEnabled) document.getElementById('voice-live-badge').style.display='none';
+  showToast(voiceFxEnabled?'🎙️ Эффекты голоса: ВКЛ':'🎙️ Эффекты голоса: ВЫКЛ');
+}
+
+function selectVoice(el, voice) {
+  document.querySelectorAll('.voice-opt').forEach(v=>v.classList.remove('selected'));
+  el.classList.add('selected');
+  currentVoice=voice;
+  const names={normal:'🎤 Обычный',deep:'👹 Грубый',high:'🐭 Пискля',robot:'🤖 Робот',echo:'🌊 Эхо',demon:'😈 Демон'};
+  showToast('Голос: '+names[voice]);
+  if (voiceFxEnabled && audioContext) applyVoiceEffect();
+}
+
+function setVolume(val) { if (gainNode) gainNode.gain.value=val/100; }
+
+function toggleHear() {
+  selfHear=!selfHear;
+  if (selfHearGain) selfHearGain.gain.value=selfHear?1:0;
+  const btn=document.getElementById('hear-btn');
+  btn.style.background=selfHear?'rgba(6,214,255,.3)':'rgba(6,214,255,.15)';
+  showToast(selfHear?'🔈 Слышу себя: ВКЛ':'🔇 Слышу себя: ВЫКЛ');
+}
+
+function toggleMuteOther(btn) {
+  btn.classList.toggle('on');
+  const on=btn.classList.contains('on');
+  document.getElementById('other-muted-indicator').style.display=on?'block':'none';
+  showToast(on?'🔇 Орбита заглушена':'🔊 Орбита разглушена');
+}
+
+function toggleNoise(btn) { btn.classList.toggle('on'); showToast(btn.classList.contains('on')?'🎧 Шум-подавление: ВКЛ':'🎧 Шум-подавление: ВЫКЛ'); }
+function toggleRec(btn) { btn.classList.toggle('on'); recActive=btn.classList.contains('on'); showToast(recActive?'⏺️ Запись начата':'⏹️ Запись остановлена'); }
+
+// ============================
+// CALL SYSTEM
+// ============================
+async function startCall() {
+  if (callActive) return;
+  try {
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    initAudio(localStream);
+    callActive=true; callCount++;
+    document.getElementById('stat-calls').textContent=callCount;
+    document.getElementById('call-with-name').textContent=accounts[otherUser].name;
+    document.getElementById('active-call-overlay').classList.add('active');
+    startCallTimer();
+    // Start birds if enabled
+    if (birdsEnabled) startBirds();
+    showToast('📞 Звонок установлен!');
+  } catch(err) {
+    callActive=true; callCount++;
+    document.getElementById('stat-calls').textContent=callCount;
+    document.getElementById('call-with-name').textContent=accounts[otherUser].name;
+    document.getElementById('active-call-overlay').classList.add('active');
+    startCallTimer();
+    if (birdsEnabled) startBirds();
+    showToast('📞 Звонок (демо-режим)');
+  }
+}
+
+function acceptCall() {
+  document.getElementById('incoming-call').classList.remove('active');
+  callActive=true;
+  document.getElementById('call-with-name').textContent=accounts[otherUser].name;
+  document.getElementById('active-call-overlay').classList.add('active');
+  startCallTimer();
+  if (birdsEnabled) startBirds();
+}
+
+function rejectCall() {
+  document.getElementById('incoming-call').classList.remove('active');
+  showToast('📵 Звонок отклонён');
+}
+
+function startCallTimer() {
+  callSeconds=0; clearInterval(callTimer);
+  callTimer=setInterval(()=>{
+    callSeconds++; totalCallTime++;
+    const m=String(Math.floor(callSeconds/60)).padStart(2,'0');
+    const s=String(callSeconds%60).padStart(2,'0');
+    const timeStr=`${m}:${s}`;
+    document.getElementById('call-timer').textContent=timeStr;
+    document.getElementById('mini-call-timer').textContent=timeStr;
+    const tm=String(Math.floor(totalCallTime/60)).padStart(2,'0');
+    const ts=String(totalCallTime%60).padStart(2,'0');
+    document.getElementById('stat-time').textContent=`${tm}:${ts}`;
+  },1000);
+}
+
+function endCall() {
+  callActive=false; clearInterval(callTimer);
+  const elapsed = callSeconds;
+  document.getElementById('active-call-overlay').classList.remove('active');
+  document.getElementById('mini-call-bar').classList.remove('active');
+  if (localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  if (audioContext){audioContext.close();audioContext=null;}
+  if (window._ringOsc){try{window._ringOsc.stop();}catch(e){} window._ringOsc=null;}
+  stopBirds();
+  isMuted=false; updateMuteUI();
+  clearStatus();
+  if (elapsed > 0) logCallToCalendar(elapsed);
+  showToast('📵 Звонок завершён');
+}
+
+function minimizeCall() {
+  document.getElementById('active-call-overlay').classList.remove('active');
+  const bar=document.getElementById('mini-call-bar');
+  bar.classList.add('active');
+  document.getElementById('mini-call-name').textContent=accounts[otherUser].name;
+  updateMiniMuteUI();
+  // Birds stop when minimized (not in call view)
+  stopBirds();
+}
+
+function expandCall() {
+  document.getElementById('mini-call-bar').classList.remove('active');
+  document.getElementById('active-call-overlay').classList.add('active');
+  if (birdsEnabled) startBirds();
+}
+
+// ============================
+// MUTE
+// ============================
+function toggleMute() {
+  isMuted=!isMuted;
+  if (localStream) localStream.getAudioTracks().forEach(t=>{t.enabled=!isMuted;});
+  updateMuteUI();
+}
+
+function updateMuteUI() {
+  const btn=document.getElementById('mute-btn');
+  const ind=document.getElementById('muted-indicator');
+  if (isMuted){btn.textContent='🔇';btn.classList.add('muted');ind.classList.add('visible');}
+  else{btn.textContent='🎤';btn.classList.remove('muted');ind.classList.remove('visible');}
+  updateMiniMuteUI();
+}
+
+function updateMiniMuteUI() {
+  const btn=document.getElementById('mini-mute-btn');
+  if(isMuted){btn.textContent='🔇';btn.classList.add('muted');}
+  else{btn.textContent='🎤';btn.classList.remove('muted');}
+}
+
+// ============================
+// SOUNDBOARD
+// ============================
+function playSound(type) {
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(); const gain=ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  const sounds={
+    beep:()=>{osc.frequency.setValueAtTime(880,ctx.currentTime);osc.type='sine';gain.gain.setValueAtTime(.3,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.5);osc.start();osc.stop(ctx.currentTime+.5);},
+    thunder:()=>{const buf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*.3));const src=ctx.createBufferSource();src.buffer=buf;const g2=ctx.createGain();g2.gain.value=1;src.connect(g2);g2.connect(ctx.destination);src.start();osc.disconnect();},
+    space:()=>{osc.type='sawtooth';osc.frequency.setValueAtTime(200,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+2);gain.gain.setValueAtTime(.3,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+2);osc.start();osc.stop(ctx.currentTime+2);},
+    knock:()=>{osc.frequency.setValueAtTime(150,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+.2);gain.gain.setValueAtTime(1,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);osc.start();osc.stop(ctx.currentTime+.2);},
+    laugh:()=>{let time=ctx.currentTime;for(let i=0;i<6;i++){const o=ctx.createOscillator();const g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=400+Math.random()*200;g.gain.setValueAtTime(.3,time);g.gain.exponentialRampToValueAtTime(.001,time+.15);o.start(time);o.stop(time+.15);time+=.18;}osc.disconnect();},
+    bass:()=>{osc.type='sine';osc.frequency.value=60;gain.gain.setValueAtTime(.8,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1);osc.start();osc.stop(ctx.currentTime+1);},
+    alert:()=>{osc.type='square';osc.frequency.setValueAtTime(440,ctx.currentTime);osc.frequency.setValueAtTime(880,ctx.currentTime+.25);osc.frequency.setValueAtTime(440,ctx.currentTime+.5);gain.gain.value=.2;osc.start();osc.stop(ctx.currentTime+.75);},
+    glitch:()=>{let t=ctx.currentTime;for(let i=0;i<10;i++){const o=ctx.createOscillator();const g=ctx.createGain();o.type='square';o.frequency.value=Math.random()*2000+100;g.gain.value=.1;o.connect(g);g.connect(ctx.destination);o.start(t+i*.05);o.stop(t+i*.05+.04);}osc.disconnect();},
+    air:()=>{const buf=ctx.createBuffer(1,ctx.sampleRate*1,ctx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.1;const src=ctx.createBufferSource();src.buffer=buf;const g2=ctx.createGain();g2.gain.setValueAtTime(0,ctx.currentTime);g2.gain.linearRampToValueAtTime(1,ctx.currentTime+.3);g2.gain.linearRampToValueAtTime(0,ctx.currentTime+1);src.connect(g2);g2.connect(ctx.destination);src.start();osc.disconnect();}
+  };
+  (sounds[type]||sounds.beep)();
+  showToast('🎵 Звук: '+type);
+}
+
+// ============================
+// KEYBINDS
+// ============================
+function initKeybinds() {
+  updateAllBindLabels();
+  document.addEventListener('keydown',e=>{
+    if (listeningFor){
+      e.preventDefault();
+      const key=formatKey(e);
+      keybinds[listeningFor]={key:e.key,code:e.code,display:key};
+      DB.set('keybinds',keybinds);
+      stopListening();
+      updateAllBindLabels();
+      showToast('⌨️ Бинд установлен: '+key);
+      return;
+    }
+    if(!keybinds)return;
+    if(keybinds.mute&&matchKey(e,keybinds.mute)){e.preventDefault();if(callActive)toggleMute();}
+    if(keybinds.call&&matchKey(e,keybinds.call)){e.preventDefault();if(callActive)endCall();else startCall();}
+    if(keybinds.minimize&&matchKey(e,keybinds.minimize)){e.preventDefault();if(callActive){const o=document.getElementById('active-call-overlay');const m=document.getElementById('mini-call-bar');if(o.classList.contains('active'))minimizeCall();else if(m.classList.contains('active'))expandCall();}}
+  });
+}
+
+function matchKey(e,bind){return bind&&e.code===bind.code;}
+function formatKey(e){const p=[];if(e.ctrlKey&&e.key!=='Control')p.push('Ctrl');if(e.altKey&&e.key!=='Alt')p.push('Alt');if(e.shiftKey&&e.key!=='Shift')p.push('Shift');const k=e.key===' '?'Space':(e.key.length===1?e.key.toUpperCase():e.key);p.push(k);return p.join('+');}
+
+function startListening(action) {
+  if(listeningFor)stopListening();
+  listeningFor=action;
+  const btn=document.getElementById(`bind-${action}-btn`);
+  btn.classList.add('listening');
+  document.getElementById(`bind-${action}-label`).textContent='● Нажмите клавишу...';
+  showToast('⌨️ Нажмите нужную клавишу...');
+}
+
+function stopListening() {
+  if(!listeningFor)return;
+  const btn=document.getElementById(`bind-${listeningFor}-btn`);
+  if(btn)btn.classList.remove('listening');
+  listeningFor=null;
+}
+
+function clearBind(action) {
+  keybinds[action]=null;
+  DB.set('keybinds',keybinds);
+  updateAllBindLabels();
+  showToast('🗑️ Бинд сброшен');
+}
+
+function updateAllBindLabels() {
+  ['mute','call','minimize'].forEach(action=>{
+    const el=document.getElementById(`bind-${action}-label`);
+    if(!el)return;
+    el.textContent=keybinds[action]?keybinds[action].display:'Не задан';
+  });
+}
+
+// ============================
+// ADMIN ACTIONS
+// ============================
+function endCallAdmin(){endCall();}
+
+// ============================
+// TOAST
+// ============================
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============================
+// PARTNER VOLUME
+// ============================
+let partnerGainNode = null;
+function setPartnerVolume(val) {
+  document.getElementById('partner-vol-val').textContent=val+'%';
+  if (partnerGainNode) partnerGainNode.gain.value = val/100;
+  // Also affect any playing VP audio
+  if (window._vpAudio) window._vpAudio.volume = val/100;
+}
+
+// ============================
+// FORGOT PASSWORD FLOW
+// ============================
+let recoveryCode = null;
+function showForgotPassword() {
+  closeModal('modal-password');
+  document.getElementById('forgot-email-input').value='';
+  document.getElementById('forgot-email-error').style.display='none';
+  openModal('modal-forgot-email');
+}
+
+function sendRecoveryCode() {
+  const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
+  const acc = accounts[pendingAccount];
+  const storedEmail = (acc.email||'').toLowerCase();
+  if (!email || email !== storedEmail) {
+    document.getElementById('forgot-email-error').style.display='block';
+    return;
+  }
+  // Generate random 6-digit code
+  recoveryCode = String(Math.floor(100000 + Math.random()*900000));
+  document.getElementById('forgot-email-error').style.display='none';
+  closeModal('modal-forgot-email');
+  document.getElementById('code-sent-to').textContent=email;
+  document.getElementById('demo-code-display').textContent=recoveryCode;
+  document.getElementById('recovery-code-input').value='';
+  document.getElementById('code-error').style.display='none';
+  openModal('modal-forgot-code');
+  showToast('📨 Код отправлен на '+email+' (показан в демо)');
+}
+
+function verifyRecoveryCode() {
+  const entered = document.getElementById('recovery-code-input').value.trim();
+  if (entered !== recoveryCode) {
+    document.getElementById('code-error').style.display='block';
+    // Regenerate code each failed attempt for security
+    recoveryCode = String(Math.floor(100000 + Math.random()*900000));
+    document.getElementById('demo-code-display').textContent=recoveryCode;
+    return;
+  }
+  document.getElementById('code-error').style.display='none';
+  closeModal('modal-forgot-code');
+  document.getElementById('new-recovery-pass-1').value='';
+  document.getElementById('new-recovery-pass-2').value='';
+  document.getElementById('recovery-pass-error').style.display='none';
+  openModal('modal-forgot-newpass');
+}
+
+function setRecoveredPassword() {
+  const p1 = document.getElementById('new-recovery-pass-1').value;
+  const p2 = document.getElementById('new-recovery-pass-2').value;
+  if (!p1||p1!==p2) { document.getElementById('recovery-pass-error').style.display='block'; return; }
+  accounts[pendingAccount].password = p1;
+  saveAccounts();
+  recoveryCode = null;
+  closeModal('modal-forgot-newpass');
+  showToast('✅ Пароль успешно изменён! Войдите заново.');
+  openModal('modal-password');
+}
+
+// ============================
+// WALLPAPER SYSTEM
+// ============================
+const WALLPAPERS = [
+  { id:'none', label:'По умолчанию', style:'background:var(--bg-deep)' },
+  { id:'galaxy', label:'Галактика', style:'background:radial-gradient(ellipse at center,#1a0050 0%,#0a0612 60%,#000 100%)' },
+  { id:'nebula', label:'Туманность', style:'background:linear-gradient(135deg,#0d0030 0%,#1a003e 30%,#001a3e 70%,#0d0030 100%)' },
+  { id:'ocean', label:'Океан', style:'background:linear-gradient(135deg,#001a2e 0%,#002d4f 50%,#001a2e 100%)' },
+  { id:'sunset', label:'Закат', style:'background:linear-gradient(135deg,#1a0030 0%,#3d0050 30%,#500020 70%,#1a0010 100%)' },
+  { id:'forest', label:'Лес', style:'background:linear-gradient(135deg,#001a0a 0%,#002d15 50%,#001a0a 100%)' },
+  { id:'neon', label:'Неон', style:'background:linear-gradient(135deg,#0a001a 0%,#1a0030 40%,#000d1a 100%)' },
+  { id:'aurora', label:'Аврора', style:'background:linear-gradient(180deg,#001a2e 0%,#00302a 40%,#1a0030 100%)' },
+  { id:'cyber', label:'Кибер', style:'background:linear-gradient(135deg,#000a1a 0%,#001a00 40%,#001a1a 100%)' },
+];
+
+function buildWallpaperGrid() {
+  const grid = document.getElementById('wallpaper-grid');
+  const current = DB.get('wallpaper')||'none';
+  grid.innerHTML = WALLPAPERS.map(wp=>`
+    <div class="wp-opt ${wp.id===current?'selected':''}" style="${wp.style}" onclick="applyWallpaper('${wp.id}','')">
+      <span>${wp.label}</span>
+    </div>
+  `).join('');
+}
+
+function applyWallpaper(id, customImg) {
+  const wp = WALLPAPERS.find(w=>w.id===id);
+  if (customImg) {
+    document.body.style.backgroundImage = `url(${customImg})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundRepeat = 'no-repeat';
+    DB.set('wallpaper','custom');
+    DB.set('wallpaperImg', customImg);
+  } else {
+    document.body.style.backgroundImage = '';
+    document.body.style.backgroundSize = '';
+    document.body.style.backgroundPosition = '';
+    // Parse and apply gradient
+    if (wp && wp.id !== 'none') {
+      document.body.style.background = wp.style.replace('background:','');
+    } else {
+      document.body.style.background = '';
+    }
+    DB.set('wallpaper', id);
+    DB.set('wallpaperImg','');
+  }
+  buildWallpaperGrid();
+  showToast('🖼️ Обои изменены!');
+}
+
+function handleWallpaperUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => applyWallpaper('custom', ev.target.result);
+  reader.readAsDataURL(file);
+}
+
+function loadSavedWallpaper() {
+  const id = DB.get('wallpaper');
+  if (!id) return;
+  if (id === 'custom') {
+    const img = DB.get('wallpaperImg');
+    if (img) applyWallpaper('custom', img);
+  } else {
+    applyWallpaper(id,'');
+  }
+}
+
+// ============================
+// CALL CALENDAR
+// ============================
+let calViewDate = new Date();
+
+function logCallToCalendar(seconds) {
+  const today = new Date();
+  const key = `${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
+  const logs = DB.get('callLogs')||{};
+  if (!logs[key]) logs[key]={count:0,totalSec:0};
+  logs[key].count++;
+  logs[key].totalSec += seconds;
+  DB.set('callLogs', logs);
+  updateRecords(seconds);
+}
+
+function updateRecords(seconds) {
+  const records = DB.get('callRecords')||{ longestSingle:0, longestDate:'', totalAll:0, totalCalls:0 };
+  records.totalAll = (records.totalAll||0) + seconds;
+  records.totalCalls = (records.totalCalls||0) + 1;
+  if (seconds > (records.longestSingle||0)) {
+    records.longestSingle = seconds;
+    const d = new Date();
+    records.longestDate = `${d.getDate().toString().padStart(2,'0')}.${(d.getMonth()+1).toString().padStart(2,'0')}.${d.getFullYear()}`;
+    DB.set('callRecords', records);
+    showToast('🏆 Новый рекорд длительности звонка!');
+  } else {
+    DB.set('callRecords', records);
+  }
+}
+
+function openCalendarModal() {
+  calViewDate = new Date();
+  renderCalendar();
+  renderRecords();
+  openModal('modal-calendar');
+}
+
+function calNavMonth(dir) {
+  calViewDate.setMonth(calViewDate.getMonth() + dir);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const logs = DB.get('callLogs')||{};
+  const year = calViewDate.getFullYear();
+  const month = calViewDate.getMonth();
+  const monthNames = ['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+  document.getElementById('cal-month-title').textContent = `${monthNames[month]} ${year}`;
+  const firstDay = new Date(year, month, 1);
+  let startDow = firstDay.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1; // Mon=0
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  const grid = document.getElementById('calendar-grid');
+  let html = '';
+  for (let i=0; i<startDow; i++) html += '<div class="cal-cell" style="opacity:.2"></div>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const key = `${year}-${month+1}-${d}`;
+    const log = logs[key];
+    const isToday = today.getFullYear()===year && today.getMonth()===month && today.getDate()===d;
+    const isLong = log && log.totalSec >= 300;
+    const classes = ['cal-cell', log?'has-call':'', isToday?'today':'', isLong?'long':''].filter(Boolean).join(' ');
+    const dur = log ? fmtSeconds(log.totalSec) : '';
+    html += `<div class="${classes}" title="${log?log.count+' звонк, '+dur:''}">
+      <span>${d}</span>
+      ${log?`<span class="cal-dur">${dur}</span>`:''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function fmtSeconds(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  if (m >= 60) return Math.floor(m/60)+'ч '+(m%60)+'м';
+  return m+'м '+(sec>0?sec+'с':'');
+}
+
+function renderRecords() {
+  const records = DB.get('callRecords')||{ longestSingle:0, longestDate:'', totalAll:0, totalCalls:0 };
+  const logs = DB.get('callLogs')||{};
+  let streak = 0, maxStreak = 0, cur = 0;
+  const keys = Object.keys(logs).sort();
+  for (let i=0; i<keys.length; i++) {
+    if (i===0) { cur=1; }
+    else {
+      const prev = new Date(keys[i-1].replace(/(\d+)-(\d+)-(\d+)/,'$1/$2/$3'));
+      const now = new Date(keys[i].replace(/(\d+)-(\d+)-(\d+)/,'$1/$2/$3'));
+      const diff = (now-prev)/(1000*60*60*24);
+      cur = diff<=1 ? cur+1 : 1;
+    }
+    if (cur>maxStreak) maxStreak=cur;
+  }
+  const el = document.getElementById('records-list');
+  if (el) el.innerHTML = `
+    <div class="record-row"><span class="record-label">🏆 Самый долгий звонок</span><span class="record-val">${fmtSeconds(records.longestSingle||0)}</span></div>
+    <div class="record-row"><span class="record-label">📅 Дата рекорда</span><span class="record-val cyan">${records.longestDate||'—'}</span></div>
+    <div class="record-row"><span class="record-label">📞 Всего звонков</span><span class="record-val">${records.totalCalls||0}</span></div>
+    <div class="record-row"><span class="record-label">⏱️ Общее время</span><span class="record-val pink">${fmtSeconds(records.totalAll||0)}</span></div>
+    <div class="record-row"><span class="record-label">🔥 Макс. серия дней</span><span class="record-val">${maxStreak} дн.</span></div>
+  `;
+  // Also update admin panel records if open
+  const adminEl = document.getElementById('records-card');
+  if (adminEl) {
+    const title = adminEl.querySelector('.record-title');
+    if (!title) return;
+    let rlist = adminEl.querySelector('#records-list');
+    if (!rlist) {
+      rlist = document.createElement('div');
+      rlist.id='records-list';
+      adminEl.appendChild(rlist);
+    }
+    rlist.innerHTML = el ? el.innerHTML : '';
+  }
+}
+
+// ============================
+// USERS ADMIN TABLE
+// ============================
+function renderUsersTable() {
+  const tbody = document.getElementById('users-tbody');
+  if (!tbody) return;
+  const logs = DB.get('callLogs')||{};
+  const records = DB.get('callRecords')||{};
+  const bannedUsers = DB.get('bannedUsers')||{};
+  const usersData = [
+    { id:'soyuz', ...accounts.soyuz, role:'👑 Admin', callsToday: getTodayCalls('soyuz'), totalTime: fmtSeconds(records.totalAll||0) },
+    { id:'orbita', ...accounts.orbita, role:'🌟 Участник', callsToday: getTodayCalls('orbita'), totalTime: '—' },
+  ];
+  tbody.innerHTML = usersData.map(u => {
+    const isBanned = bannedUsers[u.id];
+    return `<tr>
+      <td style="font-family:'Orbitron',monospace;font-size:12px;letter-spacing:1px">${u.emoji||''} ${u.id.toUpperCase()}</td>
+      <td>${u.name}</td>
+      <td style="color:var(--gold)">⭐ ${u.stars}</td>
+      <td>${u.callsToday}</td>
+      <td>${u.totalTime}</td>
+      <td style="color:var(--cyan);font-size:12px">${u.email||'<span style="color:var(--text-muted)">не указан</span>'}</td>
+      <td><span class="user-status-badge ${isBanned?'banned':u.id===currentUser?'online':'offline'}">${isBanned?'БОКИРОВАН':u.id===currentUser?'онлайн':'оффлайн'}</span></td>
+      <td>${u.id===currentUser?'<span style="color:var(--text-muted);font-size:11px">— это вы —</span>':`<button class="ban-btn ${isBanned?'unban':'ban'}" onclick="toggleBan('${u.id}')">${isBanned?'✅ Разбанить':'🚫 Забанить'}</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function getTodayCalls(who) {
+  // For demo: just return callCount for current user, 0 for other
+  return who === currentUser ? callCount : 0;
+}
+
+function toggleBan(userId) {
+  const bannedUsers = DB.get('bannedUsers')||{};
+  if (bannedUsers[userId]) {
+    delete bannedUsers[userId];
+    showToast('✅ Пользователь разбанен: '+userId.toUpperCase());
+  } else {
+    bannedUsers[userId] = true;
+    showToast('🚫 Пользователь заблокирован: '+userId.toUpperCase());
+    if (currentUser !== 'soyuz' && userId === currentUser) {
+      showToast('❌ Ваш аккаунт заблокирован!');
+      logout();
+    }
+  }
+  DB.set('bannedUsers', bannedUsers);
+  renderUsersTable();
+}
+
+// Check ban on login
+function checkBan(acc) {
+  const bannedUsers = DB.get('bannedUsers')||{};
+  return bannedUsers[acc];
+}
+
+// ============================
+// BANNER SYSTEM
+// ============================
+function loadSavedBanner() {
+  const me = accounts[currentUser];
+  if (!me) return;
+  const bannerData = me.bannerData;
+  const bannerCanvas = document.getElementById('profile-banner-canvas');
+  if (!bannerCanvas) return;
+  bannerCanvas.width = bannerCanvas.offsetWidth || 800;
+  bannerCanvas.height = 200;
+  const ctx = bannerCanvas.getContext('2d');
+  if (bannerData) {
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, bannerCanvas.width, bannerCanvas.height);
+    img.src = bannerData;
+    document.getElementById('profile-banner-default').style.background = 'none';
+  } else {
+    drawDefaultBanner(ctx, bannerCanvas.width, bannerCanvas.height);
+  }
+}
+
+function drawDefaultBanner(ctx, w, h) {
+  const grd = ctx.createLinearGradient(0, 0, w, h);
+  grd.addColorStop(0, '#1e1540');
+  grd.addColorStop(0.4, '#2d1f6e');
+  grd.addColorStop(1, '#0d1b3e');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+  // Stars
+  ctx.fillStyle = 'rgba(167,139,250,0.6)';
+  for (let i = 0; i < 60; i++) {
+    const x = Math.random() * w, y = Math.random() * h, r = Math.random() * 1.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function openBannerEditor(e) {
+  if (e) e.stopPropagation();
+  document.getElementById('paint-window').classList.add('active');
+  initPaintCanvas();
+}
+
+function closePaintWindow() {
+  document.getElementById('paint-window').classList.remove('active');
+}
+
+function saveBanner() {
+  const pc = document.getElementById('paint-canvas');
+  const bannerData = pc.toDataURL('image/png');
+  accounts[currentUser].bannerData = bannerData;
+  saveAccounts();
+  // Update profile display
+  loadSavedBanner();
+  closePaintWindow();
+  showToast('🖼️ Шапка профиля сохранена!');
+}
+
+// ============================
+// PAINT ENGINE
+// ============================
+let paintCtx, paintCanvas;
+let painting = false;
+let paintTool = 'brush';
+let paintColor = '#8b5cf6';
+let paintBgColor = '#0a0612';
+let paintSize = 12;
+let paintOpacity = 1;
+let paintShapeMode = 'stroke';
+let paintStartX = 0, paintStartY = 0;
+let paintUndoStack = [];
+let paintSnapshot = null;
+let sprayInterval = null;
+
+const PALETTE_COLORS = [
+  '#ffffff','#000000','#ff0000','#ff6600','#ffcc00','#00ff00','#00ccff','#0066ff',
+  '#cc00ff','#ff00cc','#8b5cf6','#06d6ff','#f72585','#ffd700','#22c55e','#ef4444',
+  '#1e1540','#0a0612','#3b5bdb','#2d1f6e','#a78bfa','#4c7ef3','#14532d','#92400e',
+];
+
+const TOOL_NAMES = {
+  brush:'🖌️ Кисть', pencil:'✏️ Карандаш', eraser:'🧽 Ластик', fill:'🪣 Заливка',
+  spray:'💨 Аэрозоль', line:'╱ Линия', rect:'▭ Прямоугольник', circle:'○ Круг',
+  star:'⭐ Звезда', text:'T Текст', eyedropper:'🔍 Пипетка', gradient:'🌈 Градиент'
+};
+
+function initPaintCanvas() {
+  paintCanvas = document.getElementById('paint-canvas');
+  paintCtx = paintCanvas.getContext('2d');
+  // Load current banner into paint canvas
+  const profileBannerCanvas = document.getElementById('profile-banner-canvas');
+  if (profileBannerCanvas && accounts[currentUser] && accounts[currentUser].bannerData) {
+    const img = new Image();
+    img.onload = () => { paintCtx.drawImage(img, 0, 0, paintCanvas.width, paintCanvas.height); };
+    img.src = accounts[currentUser].bannerData;
+  } else {
+    drawDefaultBanner(paintCtx, paintCanvas.width, paintCanvas.height);
+  }
+  buildPalette();
+  updatePaintColorUI();
+  paintCanvas.onmousedown = paintStart;
+  paintCanvas.onmousemove = paintMove;
+  paintCanvas.onmouseup = paintEnd;
+  paintCanvas.onmouseleave = paintEnd;
+  paintCanvas.onclick = paintClick;
+  paintCanvas.onmousemove = paintMoveCoords;
+  saveUndo();
+}
+
+function buildPalette() {
+  const pal = document.getElementById('paint-palette');
+  pal.innerHTML = PALETTE_COLORS.map(c =>
+    `<div class="paint-color-swatch ${c===paintColor?'selected':''}" style="background:${c}" onclick="setPrimaryColor('${c}')" title="${c}"></div>`
+  ).join('') + `<div class="paint-color-custom" onclick="document.getElementById('paint-color-picker').click()" title="Свой цвет">+</div>`;
+}
+
+function setPrimaryColor(c) {
+  paintColor = c;
+  document.getElementById('paint-color-picker').value = c;
+  updatePaintColorUI();
+  buildPalette();
+}
+
+function swapColors() {
+  [paintColor, paintBgColor] = [paintBgColor, paintColor];
+  updatePaintColorUI();
+}
+
+function updatePaintColorUI() {
+  document.getElementById('paint-fg-color').style.background = paintColor;
+  document.getElementById('paint-bg-color').style.background = paintBgColor;
+}
+
+function setTool(t) {
+  paintTool = t;
+  document.querySelectorAll('.paint-tool-btn[id^="tool-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('tool-'+t);
+  if (btn) btn.classList.add('active');
+  document.getElementById('paint-tool-name').textContent = TOOL_NAMES[t]||t;
+  paintCanvas.style.cursor = t==='eyedropper'?'crosshair':t==='eraser'?'cell':'crosshair';
+  if (sprayInterval) { clearInterval(sprayInterval); sprayInterval = null; }
+}
+
+function setShapeMode(m) {
+  paintShapeMode = m;
+  document.querySelectorAll('#shape-stroke,#shape-fill,#shape-both').forEach(b=>b.classList.remove('active'));
+  document.getElementById('shape-'+m).classList.add('active');
+}
+
+function updateBrushSize(v) {
+  paintSize = parseInt(v);
+  document.getElementById('paint-size-dot').style.width = Math.min(v,40)+'px';
+  document.getElementById('paint-size-dot').style.height = Math.min(v,40)+'px';
+  document.getElementById('paint-size-label').textContent = v;
+}
+
+function updateOpacity(v) {
+  paintOpacity = v/100;
+  document.getElementById('paint-opacity-val').textContent = v+'%';
+}
+
+function getPaintColor(alpha) {
+  const a = (alpha !== undefined ? alpha : paintOpacity);
+  const r=parseInt(paintColor.slice(1,3),16), g=parseInt(paintColor.slice(3,5),16), b=parseInt(paintColor.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function saveUndo() {
+  if (paintUndoStack.length > 30) paintUndoStack.shift();
+  paintUndoStack.push(paintCanvas.toDataURL());
+}
+
+function undoCanvas() {
+  if (paintUndoStack.length <= 1) return;
+  paintUndoStack.pop();
+  const imgData = paintUndoStack[paintUndoStack.length-1];
+  const img = new Image();
+  img.onload = () => { paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height); paintCtx.drawImage(img,0,0); };
+  img.src = imgData;
+}
+
+function clearBannerCanvas() {
+  saveUndo();
+  drawDefaultBanner(paintCtx, paintCanvas.width, paintCanvas.height);
+  showToast('🗑️ Холст очищен');
+}
+
+function paintMoveCoords(e) {
+  const r = paintCanvas.getBoundingClientRect();
+  const scaleX = paintCanvas.width / r.width;
+  const scaleY = paintCanvas.height / r.height;
+  const x = Math.floor((e.clientX - r.left) * scaleX);
+  const y = Math.floor((e.clientY - r.top) * scaleY);
+  document.getElementById('paint-coords').textContent = `X: ${x}  Y: ${y}`;
+  if (painting) paintDraw(e);
+}
+
+function getCanvasPos(e) {
+  const r = paintCanvas.getBoundingClientRect();
+  const scaleX = paintCanvas.width / r.width;
+  const scaleY = paintCanvas.height / r.height;
+  return {
+    x: (e.clientX - r.left) * scaleX,
+    y: (e.clientY - r.top) * scaleY
+  };
+}
+
+function paintStart(e) {
+  const {x,y} = getCanvasPos(e);
+  paintStartX = x; paintStartY = y;
+  painting = true;
+  saveUndo();
+
+  if (paintTool === 'fill') { floodFill(Math.floor(x), Math.floor(y)); painting=false; return; }
+  if (paintTool === 'eyedropper') { pickColor(Math.floor(x), Math.floor(y)); painting=false; return; }
+  if (paintTool === 'text') { painting=false; showTextInput(x, y); return; }
+  if (paintTool === 'gradient') { paintSnapshot = paintCtx.getImageData(0,0,paintCanvas.width,paintCanvas.height); return; }
+  if (['line','rect','circle','star'].includes(paintTool)) {
+    paintSnapshot = paintCtx.getImageData(0,0,paintCanvas.width,paintCanvas.height);
+    return;
+  }
+  if (paintTool === 'spray') {
+    doSpray(x,y);
+    sprayInterval = setInterval(()=>{ if(painting) doSpray(x,y); },30);
+    return;
+  }
+  paintCtx.beginPath();
+  paintCtx.moveTo(x, y);
+}
+
+function paintDraw(e) {
+  if (!painting) return;
+  const {x,y} = getCanvasPos(e);
+  paintStartX = (paintTool==='spray'?x:paintStartX);
+  if (paintTool==='spray') { doSpray(x,y); return; }
+  if (['line','rect','circle','star','gradient'].includes(paintTool)) {
+    paintCtx.putImageData(paintSnapshot, 0, 0);
+    drawShape(paintTool, paintStartX, paintStartY, x, y);
+    return;
+  }
+  if (paintTool==='brush' || paintTool==='pencil') {
+    paintCtx.globalAlpha = paintOpacity;
+    paintCtx.strokeStyle = paintColor;
+    paintCtx.lineWidth = paintTool==='pencil' ? Math.max(1, paintSize*0.4) : paintSize;
+    paintCtx.lineCap = 'round';
+    paintCtx.lineJoin = 'round';
+    if (paintTool==='brush') {
+      paintCtx.shadowBlur = paintSize * 0.3;
+      paintCtx.shadowColor = paintColor;
+    } else {
+      paintCtx.shadowBlur = 0;
+    }
+    paintCtx.lineTo(x, y);
+    paintCtx.stroke();
+    paintCtx.beginPath();
+    paintCtx.moveTo(x, y);
+    paintCtx.globalAlpha = 1;
+    paintCtx.shadowBlur = 0;
+    return;
+  }
+  if (paintTool==='eraser') {
+    paintCtx.globalCompositeOperation = 'destination-out';
+    paintCtx.beginPath();
+    paintCtx.arc(x, y, paintSize/2, 0, Math.PI*2);
+    paintCtx.fillStyle = 'rgba(0,0,0,1)';
+    paintCtx.fill();
+    paintCtx.globalCompositeOperation = 'source-over';
+    return;
+  }
+}
+
+function paintEnd(e) {
+  if (!painting) return;
+  painting = false;
+  if (sprayInterval) { clearInterval(sprayInterval); sprayInterval = null; }
+  paintCtx.beginPath();
+  paintCtx.shadowBlur = 0;
+}
+
+function paintClick(e) {
+  // handled in start
+}
+
+function drawShape(tool, x1, y1, x2, y2) {
+  paintCtx.globalAlpha = paintOpacity;
+  const doFill = paintShapeMode==='fill'||paintShapeMode==='both';
+  const doStroke = paintShapeMode==='stroke'||paintShapeMode==='both';
+  paintCtx.strokeStyle = paintColor;
+  paintCtx.fillStyle = getPaintColor();
+  paintCtx.lineWidth = paintSize * 0.5 + 1;
+  paintCtx.lineCap = 'round';
+  paintCtx.lineJoin = 'round';
+  if (tool==='line') {
+    paintCtx.beginPath();
+    paintCtx.moveTo(x1,y1);
+    paintCtx.lineTo(x2,y2);
+    paintCtx.stroke();
+  } else if (tool==='rect') {
+    paintCtx.beginPath();
+    paintCtx.rect(x1,y1,x2-x1,y2-y1);
+    if (doFill) paintCtx.fill();
+    if (doStroke) paintCtx.stroke();
+  } else if (tool==='circle') {
+    const cx=(x1+x2)/2, cy=(y1+y2)/2, rx=Math.abs(x2-x1)/2, ry=Math.abs(y2-y1)/2;
+    paintCtx.beginPath();
+    paintCtx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+    if (doFill) paintCtx.fill();
+    if (doStroke) paintCtx.stroke();
+  } else if (tool==='star') {
+    drawStar(paintCtx, (x1+x2)/2, (y1+y2)/2, 5, Math.max(Math.abs(x2-x1),Math.abs(y2-y1))/2, Math.max(Math.abs(x2-x1),Math.abs(y2-y1))/4);
+    if (doFill) paintCtx.fill();
+    if (doStroke) paintCtx.stroke();
+  } else if (tool==='gradient') {
+    const grd = paintCtx.createLinearGradient(x1,y1,x2,y2);
+    grd.addColorStop(0, paintColor);
+    grd.addColorStop(1, paintBgColor);
+    paintCtx.fillStyle = grd;
+    paintCtx.fillRect(0,0,paintCanvas.width,paintCanvas.height);
+  }
+  paintCtx.globalAlpha = 1;
+}
+
+function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = (Math.PI/2)*3;
+  const step = Math.PI/spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for(let i=0; i<spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot)*outerR, cy + Math.sin(rot)*outerR);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot)*innerR, cy + Math.sin(rot)*innerR);
+    rot += step;
+  }
+  ctx.lineTo(cx, cy-outerR);
+  ctx.closePath();
+}
+
+function doSpray(x, y) {
+  paintCtx.globalAlpha = paintOpacity * 0.15;
+  paintCtx.fillStyle = paintColor;
+  for(let i=0; i<20; i++) {
+    const ang = Math.random()*Math.PI*2;
+    const r = Math.random()*paintSize*2;
+    const sx = x + Math.cos(ang)*r;
+    const sy = y + Math.sin(ang)*r;
+    paintCtx.beginPath();
+    paintCtx.arc(sx, sy, Math.random()*1.5+0.5, 0, Math.PI*2);
+    paintCtx.fill();
+  }
+  paintCtx.globalAlpha = 1;
+}
+
+function floodFill(startX, startY) {
+  const imgData = paintCtx.getImageData(0,0,paintCanvas.width,paintCanvas.height);
+  const data = imgData.data;
+  const w = paintCanvas.width, h = paintCanvas.height;
+  const idx = (startY*w + startX)*4;
+  const tR=data[idx], tG=data[idx+1], tB=data[idx+2], tA=data[idx+3];
+  const r=parseInt(paintColor.slice(1,3),16), g=parseInt(paintColor.slice(3,5),16), b=parseInt(paintColor.slice(5,7),16);
+  if(tR===r&&tG===g&&tB===b) return;
+  const stack = [[startX,startY]];
+  const visited = new Uint8Array(w*h);
+  while(stack.length) {
+    const [cx,cy] = stack.pop();
+    if(cx<0||cx>=w||cy<0||cy>=h) continue;
+    const i=(cy*w+cx)*4;
+    if(visited[cy*w+cx]) continue;
+    if(Math.abs(data[i]-tR)>30||Math.abs(data[i+1]-tG)>30||Math.abs(data[i+2]-tB)>30) continue;
+    visited[cy*w+cx]=1;
+    data[i]=r; data[i+1]=g; data[i+2]=b; data[i+3]=Math.round(paintOpacity*255);
+    stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+  }
+  paintCtx.putImageData(imgData,0,0);
+  showToast('🪣 Заливка применена');
+}
+
+function pickColor(x, y) {
+  const pixel = paintCtx.getImageData(x,y,1,1).data;
+  paintColor = '#' + [pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+  updatePaintColorUI();
+  buildPalette();
+  showToast('🔍 Цвет подобран: '+paintColor);
+}
+
+function showTextInput(cx, cy) {
+  const input = document.getElementById('paint-text-input');
+  const wrap = document.getElementById('paint-canvas-wrap');
+  const wRect = wrap.getBoundingClientRect();
+  const cRect = paintCanvas.getBoundingClientRect();
+  const scaleX = cRect.width / paintCanvas.width;
+  const scaleY = cRect.height / paintCanvas.height;
+  input.style.display = 'block';
+  input.style.left = (cRect.left + cx*scaleX) + 'px';
+  input.style.top = (cRect.top + cy*scaleY - 20) + 'px';
+  input.style.fontSize = paintSize + 'px';
+  input.value = '';
+  input.focus();
+  input.onkeydown = (e) => {
+    if(e.key==='Enter') {
+      const txt = input.value;
+      paintCtx.globalAlpha = paintOpacity;
+      paintCtx.fillStyle = paintColor;
+      paintCtx.font = `${paintSize*2}px Orbitron,monospace`;
+      paintCtx.shadowBlur = 8;
+      paintCtx.shadowColor = paintColor;
+      paintCtx.fillText(txt, cx, cy);
+      paintCtx.shadowBlur = 0;
+      paintCtx.globalAlpha = 1;
+      input.style.display = 'none';
+      saveUndo();
+    }
+    if(e.key==='Escape') input.style.display='none';
+  };
+}
+
+function handleBannerUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);
+      paintCtx.drawImage(img, 0, 0, paintCanvas.width, paintCanvas.height);
+      saveUndo();
+      showToast('🖼️ Изображение загружено на холст!');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function applyBannerTheme(theme) {
+  if (!paintCtx) return;
+  saveUndo();
+  const w = paintCanvas.width, h = paintCanvas.height;
+  paintCtx.clearRect(0,0,w,h);
+  if (theme==='cosmos') {
+    const grd = paintCtx.createLinearGradient(0,0,w,h);
+    grd.addColorStop(0,'#0a0612'); grd.addColorStop(0.5,'#1e1540'); grd.addColorStop(1,'#0d1b3e');
+    paintCtx.fillStyle=grd; paintCtx.fillRect(0,0,w,h);
+    paintCtx.fillStyle='white';
+    for(let i=0;i<120;i++){paintCtx.globalAlpha=Math.random()*0.8+0.2;paintCtx.beginPath();paintCtx.arc(Math.random()*w,Math.random()*h,Math.random()*2,0,Math.PI*2);paintCtx.fill();}
+    paintCtx.globalAlpha=1;
+  } else if (theme==='aurora') {
+    const grd = paintCtx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'#0d1b3e'); grd.addColorStop(0.4,'#1a2d6b'); grd.addColorStop(0.7,'#2d1f6e'); grd.addColorStop(1,'#0a0612');
+    paintCtx.fillStyle=grd; paintCtx.fillRect(0,0,w,h);
+    const waveGrd = paintCtx.createLinearGradient(0,40,0,160);
+    waveGrd.addColorStop(0,'rgba(6,214,255,0.3)'); waveGrd.addColorStop(0.5,'rgba(139,92,246,0.2)'); waveGrd.addColorStop(1,'transparent');
+    paintCtx.fillStyle=waveGrd;
+    for(let i=0;i<5;i++){
+      paintCtx.globalAlpha=0.4;
+      paintCtx.beginPath();
+      paintCtx.moveTo(0,80+i*20);
+      for(let x=0;x<w;x+=20)paintCtx.quadraticCurveTo(x+10,60+i*20+Math.sin(x*0.01)*40,x+20,80+i*20);
+      paintCtx.lineTo(w,h);paintCtx.lineTo(0,h);paintCtx.closePath();
+      paintCtx.fillStyle=['rgba(6,214,255,0.08)','rgba(139,92,246,0.06)','rgba(247,37,133,0.05)','rgba(6,214,255,0.04)','rgba(76,126,243,0.06)'][i];
+      paintCtx.fill();
+    }
+    paintCtx.globalAlpha=1;
+  } else if (theme==='neon') {
+    paintCtx.fillStyle='#0a0612'; paintCtx.fillRect(0,0,w,h);
+    const colors=['#8b5cf6','#06d6ff','#f72585'];
+    for(let i=0;i<3;i++){
+      const grd=paintCtx.createRadialGradient(w*(0.2+i*0.3),h/2,0,w*(0.2+i*0.3),h/2,h*0.8);
+      grd.addColorStop(0,colors[i].replace('#','rgba(').split('').join('')+',.25)');
+      grd.addColorStop(0,colors[i]+'44');
+      grd.addColorStop(1,'transparent');
+      paintCtx.fillStyle=grd;
+      paintCtx.fillRect(0,0,w,h);
+    }
+    // Grid
+    paintCtx.strokeStyle='rgba(139,92,246,0.08)'; paintCtx.lineWidth=1;
+    for(let x=0;x<w;x+=40){paintCtx.beginPath();paintCtx.moveTo(x,0);paintCtx.lineTo(x,h);paintCtx.stroke();}
+    for(let y=0;y<h;y+=40){paintCtx.beginPath();paintCtx.moveTo(0,y);paintCtx.lineTo(w,y);paintCtx.stroke();}
+  } else if (theme==='fire') {
+    const grd = paintCtx.createLinearGradient(0,h,0,0);
+    grd.addColorStop(0,'#7f1d1d'); grd.addColorStop(0.4,'#ef4444'); grd.addColorStop(0.7,'#f97316'); grd.addColorStop(1,'#fbbf24');
+    paintCtx.fillStyle=grd; paintCtx.fillRect(0,0,w,h);
+    paintCtx.globalAlpha=0.3;
+    for(let i=0;i<30;i++){
+      const x=Math.random()*w, y=h, fl=Math.random()*100+50;
+      paintCtx.beginPath();
+      paintCtx.moveTo(x,y);
+      paintCtx.bezierCurveTo(x-20,y-fl/2,x+20,y-fl*0.7,x,y-fl);
+      paintCtx.strokeStyle='rgba(251,191,36,0.5)'; paintCtx.lineWidth=3+Math.random()*4; paintCtx.stroke();
+    }
+    paintCtx.globalAlpha=1;
+  } else if (theme==='ocean') {
+    const grd = paintCtx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'#0d1b3e'); grd.addColorStop(0.5,'#0369a1'); grd.addColorStop(1,'#06d6ff33');
+    paintCtx.fillStyle=grd; paintCtx.fillRect(0,0,w,h);
+    for(let i=0;i<8;i++){
+      paintCtx.globalAlpha=0.15;
+      paintCtx.strokeStyle='#06d6ff'; paintCtx.lineWidth=2;
+      paintCtx.beginPath();
+      for(let x=0;x<w;x+=5)paintCtx.lineTo(x,h*0.5+Math.sin(x*0.015+i)*30+i*12);
+      paintCtx.stroke();
+    }
+    paintCtx.globalAlpha=1;
+  } else if (theme==='galaxy') {
+    const grd=paintCtx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)/2);
+    grd.addColorStop(0,'#3d1a8c'); grd.addColorStop(0.4,'#1e1540'); grd.addColorStop(1,'#0a0612');
+    paintCtx.fillStyle=grd; paintCtx.fillRect(0,0,w,h);
+    // Spiral arms
+    for(let arm=0;arm<3;arm++){
+      for(let t=0;t<500;t++){
+        const ang=(arm*(Math.PI*2/3))+(t*0.08);
+        const r=(t*0.5)+Math.random()*20;
+        const x=w/2+Math.cos(ang)*r, y=h/2+Math.sin(ang)*r*0.4;
+        if(x<0||x>w||y<0||y>h) continue;
+        paintCtx.globalAlpha=Math.random()*0.6+0.1;
+        paintCtx.fillStyle=['#a78bfa','#8b5cf6','#06d6ff','white'][Math.floor(Math.random()*4)];
+        paintCtx.beginPath();
+        paintCtx.arc(x,y,Math.random()*1.5+0.3,0,Math.PI*2);
+        paintCtx.fill();
+      }
+    }
+    paintCtx.globalAlpha=1;
+  }
+  showToast('✨ Тема применена!');
+}
+
+
+updateWelcomeAvatars();
+initKeybinds();
+loadSavedWallpaper();
+buildWallpaperGrid();
+
+window.addEventListener('load', () => {
+  const bc = document.getElementById('profile-banner-canvas');
+  if (bc) {
+    const wrap = document.getElementById('profile-banner-wrap');
+    if (wrap) { bc.width = wrap.offsetWidth || 900; bc.height = 200; }
+  }
+});
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');});
+});
+
+// File input connections
+document.getElementById('music-file-input').addEventListener('change', handleMusicUpload);
+document.getElementById('custom-gift-img').addEventListener('change', handleCustomGiftImg);
+</script>
+</body>
+</html>
